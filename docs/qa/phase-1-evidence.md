@@ -1,0 +1,144 @@
+# Phase 1 evidence: UX audit
+
+Delivery 1a covers sign-up, access, recovery and help. It is **not verified yet**. The [pending checks](#pending-checks) list what is missing.
+
+## Candidate and environment
+
+Run on 2026-11-27, Costa Rica time.
+
+| Item | Value |
+| --- | --- |
+| App | Release APK built from `9ecf7d2` with `flutter build apk --release --dart-define-from-file=config/staging.json` |
+| APK SHA-256 | `92c2f1a674332383ad0666b1b2d6a5ade6208e28a153596c79d5cef3056a7f62` |
+| Backend | Staging. `GET /health` answered 200. The last recorded staging deployment is `a379210` ([A0 evidence](phase-a0-evidence.md#staging-verification)). It was not read again in this audit |
+| Device | `Pixel_8` emulator, Android 16, 1080 x 2400 at 420 dpi, TalkBack 16.0 |
+| Data | Fictitious `example.com` addresses. Existing app data on the emulator was cleared before the install |
+| Staging email | Pending ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)), so no step below received or used a real code |
+
+## Method
+
+- Expected results come from the app source, the [crisis protocol](../design/crisis-protocol.md) and the [phase flows](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes).
+- The app was driven with `adb`. Touch target sizes come from the Android accessibility tree.
+- The review used the `ui-ux-pro-max` UX guidelines for forms, error recovery, accessibility and mobile targets.
+- TalkBack was driven by touch focus. Its speech was read from the speech overlay and the TalkBack log.
+- Contrast ratios were computed with the WCAG formula from the colors in `app/lib/shared/presentation/app_theme.dart`.
+- Android animations were off from onboarding step 1 onward, because the animated mascot blocks the accessibility tree dump.
+- The emulator closed twice while TalkBack was on and once showed a System UI "not responding" dialog. It was restarted with software rendering. The app showed no crash dialog.
+
+## Steps: sign-up and access
+
+Screenshots are in [`phase-1/`](phase-1/).
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| A01 | Open the app signed out | Sign-in form, recovery and help | As expected | Pass | [view](phase-1/access-01-sign-in.png) |
+| A02 | Submit empty fields | An error under each field | As expected | Pass | [view](phase-1/access-02-empty-fields.png) |
+| A03 | Invalid email | Error under the email field | As expected | Pass | [view](phase-1/access-03-invalid-email.png) |
+| A04 | Sign in offline | Connection error, form kept | As expected | Pass | [view](phase-1/access-04-offline-sign-in.png) |
+| A05 | Wrong credentials | Generic credentials error | As expected | Pass | [view](phase-1/access-05-wrong-credentials.png) |
+| A06 | Sign-up form | Email, password rule, birth date and age rule | As expected. The help link needs scrolling (F15) | Pass | [view](phase-1/signup-01-form.png) |
+| A07 | Short password and impossible date | Errors under both fields | As expected | Pass | [view](phase-1/signup-02-short-password-bad-date.png) |
+| A08 | Age check in the app, one day short of 18 | Sign-up refused | Refused with the age message | Pass | [view](phase-1/signup-04-underage.png) |
+| A09 | Age check in staging, called without the app | No account for one day short of 18, a child's date or a missing date | All three requests were refused and returned no account | Pass | Script result |
+| A10 | Sign up offline | Connection error | As expected | Pass | [view](phase-1/signup-05-offline.png) |
+| A11 | Sign up, 18 years old today | Account created, onboarding opens | As expected. No code was requested while staging email is pending | Pass | [view](phase-1/onboarding-01-welcome-ai-notice.png) |
+| A12 | AI notice | States that marlix and its voice are artificial | As expected. Still readable with animations off | Pass | [view](phase-1/onboarding-01b-reduced-motion.png) |
+| A13 | Consent unchecked | Continue is disabled | As expected | Pass | [view](phase-1/onboarding-02-consent.png) |
+| A14 | Back, then decline consent | Previous step, then signed out | As expected | Pass | [view](phase-1/onboarding-04-declined-signed-out.png) |
+| A15 | Sign in again and accept consent | Onboarding restarts and continues after the check | As expected | Pass | [view](phase-1/onboarding-03-consent-checked.png) |
+| A16 | Deny microphone and notifications | Onboarding continues and explains both | As expected | Pass | [view](phase-1/onboarding-08-permissions-denied.png) |
+| A17 | Finish onboarding offline | Error and retry | As expected | Pass | [view](phase-1/onboarding-10-finish-offline.png) |
+| A18 | Finish onboarding online | Chat opens | As expected | Pass | [view](phase-1/onboarding-11-chat-after-finish.png) |
+| A19 | Open the app offline while signed in | Error with retry, sign-out and help | As expected | Pass | [view](phase-1/access-09-account-load-failed.png) |
+| A20 | Retry online | Chat opens | As expected | Pass | [view](phase-1/access-10-load-retry-ok.png) |
+| A21 | Sign out: dialog and cancel | Confirmation, cancel keeps the session | As expected | Pass | [view](phase-1/signout-01-confirm.png) |
+| A22 | Sign out: confirm | Sign-in screen | As expected | Pass | [view](phase-1/signout-02-done.png) |
+| A23 | Session that can no longer be refreshed (revoked, device clock moved forward) | Sign-in screen with the session notice | Sign-in screen without a notice (F06) | Fail | [view](phase-1/access-08-expired-and-revoked.png) |
+| A24 | Delete the account more than 5 minutes after sign-in | Password prompt | As expected | Pass | [view](phase-1/delete-02-reauth.png) |
+| A25 | Cancel the password prompt | Account kept | As expected | Pass | [view](phase-1/delete-03-reauth-cancelled.png) |
+| A26 | Wrong password in the prompt | Error, account kept | As expected | Pass | [view](phase-1/delete-04-wrong-password.png) |
+| A27 | Correct password | Account deleted, notice shown, sign-in refused | As expected | Pass | [view](phase-1/delete-05-done.png) |
+| A28 | Delete right after sign-in | Confirmation only, account deleted, sign-in refused | As expected | Pass | [view](phase-1/delete-07-recent-session-done.png) |
+| A29 | Move to sign-up after a deletion | The notice goes away | The notice stays (F08) | Fail | [view](phase-1/delete-06-notice-on-sign-up.png) |
+
+## Steps: confirmation and recovery without email
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| C01 | Sign up with a registered address | The same code screen as a new address, so the app does not reveal the account | Code screen | Pass | [view](phase-1/signup-06-existing-email-code-screen.png) |
+| C02 | Verify an empty code | Asks for six digits | As expected | Pass | [view](phase-1/signup-07-code-empty.png) |
+| C03 | Verify a wrong code | Invalid or expired | As expected | Pass | [view](phase-1/signup-08-code-invalid.png) |
+| C04 | Resend after the 60 second wait | Button enables, then the wait restarts | As expected. Delivery not checked | Pass | [view](phase-1/signup-09-after-resend.png) |
+| C05 | Go back to sign-up | Email and date kept, password cleared | As expected. The keyboard reopens (F05) | Pass | [view](phase-1/signup-10-back-from-code.png) |
+| R01 | Open recovery | Email prefilled from sign-in | As expected | Pass | [view](phase-1/recovery-01-request.png) |
+| R02 | Request with an empty email | Field error | As expected | Pass | [view](phase-1/recovery-02-empty.png) |
+| R03 | Request offline | Connection error | As expected | Pass | [view](phase-1/recovery-03-offline.png) |
+| R04 | Request for an unregistered address | Code screen that does not reveal whether the account exists | As expected (F14 on its copy) | Pass | [view](phase-1/recovery-04-code-screen.png) |
+| R05 | Five digits | Asks for six digits | As expected | Pass | [view](phase-1/recovery-05-code-short.png) |
+| R06 | Wrong code | Invalid or expired | As expected | Pass | [view](phase-1/recovery-06-code-invalid.png) |
+
+## Steps: help
+
+The call buttons were tapped once each. The green call button of the dialer was never pressed.
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| H01 | Offline, before help was ever loaded | 9-1-1 is available | 9-1-1 only, as the design describes | Pass | [view](phase-1/help-01-offline-first-run.png) |
+| H02 | 9-1-1 button, offline | Dialer opens with 911, no call | As expected, call state idle | Pass | [view](phase-1/help-02-dialer-911.png) |
+| H03 | Help online | Both lines with service and hours, matching `api/config/crisis.json` | As expected | Pass | [view](phase-1/help-03-online.png) |
+| H04 | Aquí Estoy button | Dialer opens with 800-273-7869, no call | As expected, call state idle | Pass | [view](phase-1/help-04-dialer-aqui-estoy.png) |
+| H05 | Restart offline | Both lines from the cache | As expected | Pass | [view](phase-1/help-05-offline-cached.png) |
+| H06 | Help from sign-in, chat, settings and the load error | Help opens | As expected from all four (sign-in: H01) | Pass | [chat](phase-1/help-06-from-chat.png), [settings](phase-1/help-08-from-settings.png), [load error](phase-1/help-09-from-load-failed.png) |
+| H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Fail | [view](phase-1/onboarding-09-help-step.png) |
+
+## Cross-screen checks
+
+| ID | Check | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- |
+| X01 | Touch targets of at least 48 dp | The controls fully on screen measured 48 dp or more. Smaller values belonged to controls cut off by the screen edge | Pass | Accessibility tree |
+| X02 | TalkBack on help | Both call buttons and the line details are read. The back button is read in English (F10) | Pass with findings | [9-1-1](phase-1/talkback-help-call-911.png), [Aquí Estoy](phase-1/talkback-help-call-aqui-estoy.png), [details](phase-1/talkback-help-aqui-estoy-detail.png), [back](phase-1/talkback-help-back.png) |
+| X03 | TalkBack on sign-in | Email label and error are read. The password toggle cannot be focused on its own (F01) | Fail | [field](phase-1/talkback-sign-in-password-field.png), [toggle](phase-1/talkback-sign-in-password-eye.png), [error](phase-1/talkback-sign-in-errors.png) |
+| X04 | TalkBack on consent and switches | The checkbox and the settings switch have no name (F02, F03) | Fail | [checkbox](phase-1/talkback-consent-checkbox.png), [label](phase-1/talkback-consent-consent-label.png), [switch](phase-1/talkback-settings-switch.png) |
+| X05 | Text at 200 %: sign-in, sign-up, recovery | Content scrolls and controls stay usable (F13) | Pass with findings | [sign-in](phase-1/scale200-sign-in-bottom.png), [sign-up](phase-1/scale200-sign-up-bottom.png), [recovery](phase-1/scale200-recovery.png) |
+| X06 | Text at 200 %: onboarding | All four steps scroll and their actions stay visible | Pass | [1](phase-1/scale200-onboarding-1.png), [2](phase-1/scale200-onboarding-2-scrolled.png), [3](phase-1/scale200-onboarding-3-bottom.png), [4](phase-1/scale200-onboarding-4-bottom.png) |
+| X07 | Text at 200 %: help | Everything reachable by scrolling (F13) | Pass with findings | [top](phase-1/scale200-help-top.png), [bottom](phase-1/scale200-help-bottom.png) |
+| X08 | Text at 200 %: settings and deletion | Settings scroll. The delete button label touches its edges (F12) | Pass with findings | [settings](phase-1/scale200-settings-bottom.png), [dialog](phase-1/scale200-delete-confirm.png) |
+| X09 | Contrast | Three pairs are below the target (F11) | Fail | Computed |
+| X10 | Keyboard | It reopens by itself after returning from settings (F05) | Fail | [view](phase-1/keyboard-after-settings.png) |
+
+## Findings
+
+Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes). Fixes belong to delivery 1c or 1d and are not authorized yet, so no row has a fix commit.
+
+| ID | Flow and step | Expected | Observed | Severity | Screenshot | Next action | Fix commit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F01 | Sign-in and sign-up, password (X03) | TalkBack reaches the field and the show-password button separately | One node, read as "Button, Contraseña, Mostrar contraseña". Double tap focuses the field, so typing works. The toggle has no focus of its own | S2 | [view](phase-1/talkback-sign-in-password-eye.png) | 1c | — |
+| F02 | Consent checkbox (X04) | The checkbox is read with its label | "not checked, Check box". The label is a separate node whose focus area covers most of the screen | S2 | [view](phase-1/talkback-consent-consent-label.png) | 1c | — |
+| F03 | Reminder and read-aloud switches (X04) | The switch is read with its name | "off, Switch" in settings. The onboarding reminder switch has no name in the accessibility tree | S2 | [view](phase-1/talkback-settings-switch.png) | 1c for onboarding, 1d for settings | — |
+| F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers onboarding, so the owner may re-triage | S2 | [view](phase-1/onboarding-09-help-step.png) | 1c | — |
+| F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Reconfirm in 1b, fix in 1d | — |
+| F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Triage with #186 | — |
+| F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | — |
+| F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/WGuillenDev/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fix or schedule | — |
+| F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fix or schedule | — |
+| F11 | Sign-in, sign-up, help (X09) | 4.5:1 for text, 3:1 for control borders | Secondary text on cream 4.49. Unselected mode tab 3.60. Field border 1.25 on cream | S3 | [view](phase-1/access-01-sign-in.png) | Fix or schedule | — |
+| F12 | Delete dialog at 200 % (X08) | Label inside the button with padding | Two lines touch the button edges | S3 | [view](phase-1/scale200-delete-confirm.png) | Fix or schedule | — |
+| F13 | Sign-in tabs and Aquí Estoy button at 200 % | Comfortable padding | «Crear cuenta» and the call label touch their edges | S4 | [view](phase-1/scale200-sign-in-bottom.png) | Fix or schedule | — |
+| F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fix or schedule | — |
+| F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Fix or schedule | — |
+| F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Reconfirm before fixing | — |
+
+F07 is reserved for [#186](https://github.com/WGuillenDev/marlix/issues/186). See the pending checks.
+
+## Pending checks
+
+1a stays open until these pass.
+
+| Check | Blocker | Next action |
+| --- | --- | --- |
+| Six-digit sign-up code: delivery, resend, successful verification, entry into onboarding | D13: staging email | The maintainer confirms SMTP. Then install the templates from `infra/auth/`, require email confirmation and run the flow with a real mailbox |
+| Recovery code: delivery, successful verification, new password, final screen, sign-in with the new password | D13: staging email | Same session as above |
+| Session notice after the backend rejects a session, and whether it stays on sign-up (#186) | Waiting for an access token to expire | In progress on the emulator |
+| Delete the account offline | None | Run with the remaining fictitious account, then delete it |
+
+Not exercised in this delivery: the messages for too many attempts and for a password the server rejects, and TalkBack swipe order. TalkBack covered the controls listed in X02 to X04 by touch focus. The screenshots for 200 % text and TalkBack cover only the screens listed.
