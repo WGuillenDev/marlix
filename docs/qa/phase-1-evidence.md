@@ -10,10 +10,17 @@ Run on 2026-11-27, Costa Rica time.
 | --- | --- |
 | App | Release APK built from `9ecf7d2` with `flutter build apk --release --dart-define-from-file=config/staging.json` |
 | APK SHA-256 | `92c2f1a674332383ad0666b1b2d6a5ade6208e28a153596c79d5cef3056a7f62` |
-| Backend | Staging. `GET /health` answered 200. The last recorded staging deployment is `a379210` ([A0 evidence](phase-a0-evidence.md#staging-verification)). It was not read again in this audit |
+| Backend | Staging, which changed during the audit. See [backend versions](#backend-versions) |
 | Device | `Pixel_8` emulator, Android 16, 1080 x 2400 at 420 dpi, TalkBack 16.0 |
 | Data | Fictitious `example.com` addresses. Existing app data on the emulator was cleared before the install |
 | Staging email | Pending ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)), so no step below received or used a real code |
+
+## Backend versions
+
+| Period (Costa Rica time, 2026-11-27) | Staging commit | Source | Checks run |
+| --- | --- | --- | --- |
+| Until the 20:52:09 deployment | `a379210` | Previous version reported by the independent check that confirmed the deployment | Every step, finding and screenshot recorded before this change, and the sign-in at 20:44 that starts the session check |
+| From 20:52:09 (2026-11-28 02:52:09 UTC) | `9ecf7d28b5871fcf560b209d922da77f9e53f47a` | The same independent check saw `marlix-api-staging` live with it, and `GET /health` answered HTTP 200 with `{"status":"ok"}` at 20:52:38. This audit read HTTP 200 from `/health` at 20:54 | The session check (S01 to S04) and the account cleanup (A30, A31) |
 
 ## Method
 
@@ -60,6 +67,20 @@ Screenshots are in [`phase-1/`](phase-1/).
 | A27 | Correct password | Account deleted, notice shown, sign-in refused | As expected | Pass | [view](phase-1/delete-05-done.png) |
 | A28 | Delete right after sign-in | Confirmation only, account deleted, sign-in refused | As expected | Pass | [view](phase-1/delete-07-recent-session-done.png) |
 | A29 | Move to sign-up after a deletion | The notice goes away | The notice stays (F08) | Fail | [view](phase-1/delete-06-notice-on-sign-up.png) |
+
+| A30 | Delete the account offline (on `9ecf7d2`) | Connection error, account kept | As expected | Pass | [view](phase-1/delete-08-offline.png) |
+| A31 | Retry online | Account deleted, notice shown, sign-in refused for all three fictitious accounts | As expected. The session notice did not show again | Pass | [view](phase-1/delete-09-after-offline-retry.png) |
+
+## Steps: session rejected by the backend ([#186](https://github.com/WGuillenDev/marlix/issues/186))
+
+Two backend versions took part. The sign-in that created the session ran at 20:44 on `a379210`. The check ran at 21:48 on `9ecf7d2`. To make the app keep using its token past expiry, the emulator clock was set two hours back after the sign-in, and the app stayed closed until the token was more than one hour old. `GET /health` answered HTTP 200 at 21:48:37, right before the app was opened. That the backend answered 401 is inferred: the app shows this notice only after that answer.
+
+| ID | Step | Backend | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- | --- |
+| S01 | Sign in, then close the app | `a379210` | Chat opens | As expected | Pass | — |
+| S02 | Open the app after the token expired | `9ecf7d2` | Sign-in screen with the session notice | As expected | Pass | [view](phase-1/session-01-rejected-notice.png) |
+| S03 | Switch to «Crear cuenta» | `9ecf7d2` (no request) | The notice goes away | The notice stays above the sign-up form (F07). #186 is reproduced | Fail | [view](phase-1/session-02-notice-on-sign-up.png) |
+| S04 | Sign in again | `9ecf7d2` | Chat opens and the notice is cleared | Chat opened. After the later deletion only the deletion notice was shown | Pass | [view](phase-1/delete-09-after-offline-retry.png) |
 
 ## Steps: confirmation and recovery without email
 
@@ -118,6 +139,7 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers onboarding, so the owner may re-triage | S2 | [view](phase-1/onboarding-09-help-step.png) | 1c | — |
 | F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Reconfirm in 1b, fix in 1d | — |
 | F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Triage with #186 | — |
+| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | It stays. Signing in clears it, so it does not block sign-up or sign-in | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | — |
 | F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | — |
 | F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/WGuillenDev/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fix or schedule | — |
 | F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fix or schedule | — |
@@ -128,17 +150,13 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Fix or schedule | — |
 | F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Reconfirm before fixing | — |
 
-F07 is reserved for [#186](https://github.com/WGuillenDev/marlix/issues/186). See the pending checks.
-
 ## Pending checks
 
-1a stays open until these pass.
+1a stays open until these pass. All other steps of this delivery have a result above.
 
 | Check | Blocker | Next action |
 | --- | --- | --- |
 | Six-digit sign-up code: delivery, resend, successful verification, entry into onboarding | D13: staging email | The maintainer confirms SMTP. Then install the templates from `infra/auth/`, require email confirmation and run the flow with a real mailbox |
 | Recovery code: delivery, successful verification, new password, final screen, sign-in with the new password | D13: staging email | Same session as above |
-| Session notice after the backend rejects a session, and whether it stays on sign-up (#186) | Waiting for an access token to expire | In progress on the emulator |
-| Delete the account offline | None | Run with the remaining fictitious account, then delete it |
 
 Not exercised in this delivery: the messages for too many attempts and for a password the server rejects, and TalkBack swipe order. TalkBack covered the controls listed in X02 to X04 by touch focus. The screenshots for 200 % text and TalkBack cover only the screens listed.

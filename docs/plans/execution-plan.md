@@ -29,7 +29,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 
 ### Where to resume
 
-1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. The maintainer completes staging SMTP setup ([D13](#9-decisions-that-need-the-owner)). Then configure the six-digit templates, verify sign-up and password recovery, and close the other [pending checks](../qa/phase-1-evidence.md#pending-checks). Phase 1a was authorized on 2026-11-25. Fixes and deliveries 1b through 1d await their own instruction.
+1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. The maintainer completes staging SMTP setup ([D13](#9-decisions-that-need-the-owner)). Then configure the six-digit templates, verify sign-up and password recovery to close the [pending checks](../qa/phase-1-evidence.md#pending-checks). Phase 1a was authorized on 2026-11-25. Fixes and deliveries 1b through 1d await their own instruction.
 
 ## 1. Verified initial state
 
