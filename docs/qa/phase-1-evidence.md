@@ -77,8 +77,8 @@ Two backend versions took part. The sign-in that created the session ran at 20:4
 | ID | Step | Backend | Expected | Observed | Result | Screenshot |
 | --- | --- | --- | --- | --- | --- | --- |
 | S01 | Sign in, then close the app | `a379210` | Chat opens | As expected | Pass | — |
-| S02 | Open the app after the token expired | `9ecf7d2` | Sign-in screen with the session notice | As expected | Pass | [view](phase-1/session-01-rejected-notice.png) |
-| S03 | Switch to «Crear cuenta» | `9ecf7d2` (no request) | The notice goes away | The notice stays above the sign-up form (F07). #186 is reproduced | Fail | [view](phase-1/session-02-notice-on-sign-up.png) |
+| S02 | Open the app after the token expired | `9ecf7d2` | Sign-in screen with the session notice | Sign-in screen with the notice. The HTTP 401 behind it is inferred, not captured | Pass | [view](phase-1/session-01-rejected-notice.png) |
+| S03 | Switch to «Crear cuenta» | `9ecf7d2` (no request) | The notice goes away | The notice stays above the sign-up form (F07). #186 is reproduced in the interface | Fail | [view](phase-1/session-02-notice-on-sign-up.png) |
 | S04 | Sign in again | `9ecf7d2` | Chat opens and the notice is cleared | Chat opened. After the later deletion only the deletion notice was shown | Pass | [view](phase-1/delete-09-after-offline-retry.png) |
 
 ## Steps: confirmation and recovery without email
@@ -109,7 +109,7 @@ The call buttons were tapped once each. The green call button of the dialer was 
 | H04 | Aquí Estoy button | Dialer opens with 800-273-7869, no call | As expected, call state idle | Pass | [view](phase-1/help-04-dialer-aqui-estoy.png) |
 | H05 | Restart offline | Both lines from the cache | As expected | Pass | [view](phase-1/help-05-offline-cached.png) |
 | H06 | Help from sign-in, chat, settings and the load error | Help opens | As expected from all four (sign-in: H01) | Pass | [chat](phase-1/help-06-from-chat.png), [settings](phase-1/help-08-from-settings.png), [load error](phase-1/help-09-from-load-failed.png) |
-| H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Fail | [view](phase-1/onboarding-09-help-step.png) |
+| H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Pending owner decision | [view](phase-1/onboarding-09-help-step.png) |
 
 ## Cross-screen checks
 
@@ -135,10 +135,10 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F01 | Sign-in and sign-up, password (X03) | TalkBack reaches the field and the show-password button separately | One node, read as "Button, Contraseña, Mostrar contraseña". Double tap focuses the field, so typing works. The toggle has no focus of its own | S2 | [view](phase-1/talkback-sign-in-password-eye.png) | 1c | — |
 | F02 | Consent checkbox (X04) | The checkbox is read with its label | "not checked, Check box". The label is a separate node whose focus area covers most of the screen | S2 | [view](phase-1/talkback-consent-consent-label.png) | 1c | — |
 | F03 | Reminder and read-aloud switches (X04) | The switch is read with its name | "off, Switch" in settings. The onboarding reminder switch has no name in the accessibility tree | S2 | [view](phase-1/talkback-settings-switch.png) | 1c for onboarding, 1d for settings | — |
-| F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers onboarding, so the owner may re-triage | S2 | [view](phase-1/onboarding-09-help-step.png) | 1c | — |
+| F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers help access during onboarding | Pending owner decision (the audit proposed S2) | [view](phase-1/onboarding-09-help-step.png) | The owner decides on help access during onboarding | — |
 | F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Reconfirm in 1b, fix in 1d | — |
 | F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Triage with #186 | — |
-| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | It stays. Signing in clears it, so it does not block sign-up or sign-in | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | — |
+| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | Reproduced in the interface: it stays. Signing in clears it, so it does not block sign-up or sign-in. The HTTP 401 that raised the notice is inferred | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | — |
 | F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | — |
 | F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/WGuillenDev/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fix or schedule | — |
 | F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fix or schedule | — |
@@ -151,7 +151,7 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 
 ## Pending checks
 
-1a stays open until these pass. All other steps of this delivery have a result above.
+1a stays open until these pass ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)). The other steps of this delivery have a result above, and the owner's decision on F04 is also pending.
 
 | Check | Blocker | Next action |
 | --- | --- | --- |
