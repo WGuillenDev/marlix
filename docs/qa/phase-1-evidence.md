@@ -67,7 +67,6 @@ Screenshots are in [`phase-1/`](phase-1/).
 | A27 | Correct password | Account deleted, notice shown, sign-in refused | As expected | Pass | [view](phase-1/delete-05-done.png) |
 | A28 | Delete right after sign-in | Confirmation only, account deleted, sign-in refused | As expected | Pass | [view](phase-1/delete-07-recent-session-done.png) |
 | A29 | Move to sign-up after a deletion | The notice goes away | The notice stays (F08) | Fail | [view](phase-1/delete-06-notice-on-sign-up.png) |
-
 | A30 | Delete the account offline (on `9ecf7d2`) | Connection error, account kept | As expected | Pass | [view](phase-1/delete-08-offline.png) |
 | A31 | Retry online | Account deleted, notice shown, sign-in refused for all three fictitious accounts | As expected. The session notice did not show again | Pass | [view](phase-1/delete-09-after-offline-retry.png) |
 
