@@ -1,6 +1,6 @@
 # Marlix v0.2: a customizable care companion
 
-*   **Author:** WGuillenDev
+*   **Author:** wirobi
 *   **Status:** Approved (2026-11-20). Public edition, 2026-11-21.
 *   **Superseded in part (2026-11-25):** the [next release execution plan](../plans/execution-plan.md) replaces this design's sequence and milestones (section 9) and its earlier development flow, which is now maintained separately. The scope, the constraints, the Sala rules and the acceptance criteria of each task stay in force unless the plan lists a change for the owner's decision.
 *   **Public edition:** this file keeps the product scope, architecture and launch criteria. Budget figures, account and provider-console details, the release schedule, open questions about accounts and billing, and notes about security work still in progress are kept in the maintainer's private notes, together with every task's full acceptance criteria.
