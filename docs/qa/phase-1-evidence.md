@@ -130,7 +130,7 @@ Run on 2026-12-01, Costa Rica time, on the same release APK (SHA-256 above). The
 
 ### Not audited in 1b
 
-These steps have no result yet. 1b stays open until they pass or fail with evidence.
+These steps have no result yet. 1b stays open until they pass or fail with evidence. The mobile data steps have only the screenshots [warning](phase-1/voice-07-mobile-data-warning.png) and [downloading](phase-1/voice-08-mobile-data-downloading.png) from an earlier run that was not written up, so they stay unverified here.
 
 | Flow | Steps not run | Why |
 | --- | --- | --- |
@@ -139,6 +139,34 @@ These steps have no result yet. 1b stays open until they pass or fail with evide
 | Settings | Memories screen, reminder time, account deletion from settings | Not reached |
 | Across screens | TalkBack, text at 200 %, contrast and 48 dp targets on chat, voice and settings | Not reached. 1a covered sign-in, onboarding, help and settings only |
 | Issues | #186, #187 and #188 re-triage | #188 reconfirmed above. #186 and #187 keep their 1a findings |
+
+## Re-run on the fixed build (2026-12-01)
+
+Release APK built from `bb6c78c` with `flutter build apk --release --dart-define-from-file=config/staging.json`, SHA-256 `1900267890122c51d16d68fdf9e445b64c91b3496edb4445db9f295d1e379e94`, on `Pixel_8` against staging. The first rows ran on the build from `c7bd4d8` (SHA-256 `b084a2fb12c853209ed2c3a72db226a8fb8044bf5e6e1706a5b8faa62e205350`). The account is a new fictitious `example.com` address, created while staging still auto-confirmed.
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| H07 | Help on the four onboarding steps | A help control on each step | Present on all four and it opens the help screen | Pass | [1](phase-1/onboarding-12-help-button-step1.png), [2](phase-1/onboarding-13-help-button-step2.png), [opened](phase-1/onboarding-14-help-opened-from-consent.png), [3](phase-1/onboarding-15-help-button-step3.png), [4](phase-1/onboarding-16-help-button-step4.png) |
+| K02 | Send and stream a reply | Reply in voseo, counter drops | As expected, 100 to 99 | Pass | [typing](phase-1/chat-09-streaming-rerun.png), [reply](phase-1/chat-10-reply-rerun.png) |
+| K03 | Crisis message (synthetic) | 9-1-1 and more help, no spent message | As expected, the counter stayed at 99 | Pass | [view](phase-1/chat-11-crisis-rerun.png) |
+| K04, K05 | Send offline, retry online | «Reintentar», then the reply and 98 | As expected | Pass | [offline](phase-1/chat-12-offline-rerun.png), [retry](phase-1/chat-13-retry-ok-rerun.png) |
+| T01 | Settings list | All rows, one node per switch row | As expected | Pass | [view](phase-1/settings-05-main-rerun.png) |
+| T02, T03 | Read aloud and reminders | Both turn on, the time row appears | As expected | Pass | [read aloud](phase-1/settings-07-read-aloud-rerun.png), [reminders](phase-1/settings-08-reminders-on-rerun.png) |
+| T04 | Reminder time picker | Spanish picker and dismiss label | As expected | Pass | [view](phase-1/settings-09-time-picker-rerun.png) |
+| T05 | Memories screen, empty | Explains there is nothing yet | As expected | Pass | [view](phase-1/settings-06-memories-rerun.png) |
+| V02 | Microphone denied once | Message and the chat button | As expected | Pass | [view](phase-1/voice-10-denied-once-rerun.png) |
+| V03 | Microphone denied twice | Blocked message, the button opens the system settings | As expected | Pass | [view](phase-1/voice-11-blocked-rerun.png) |
+| V04 | Download over wifi, cut, resumed | Progress, then «Continuar la descarga», then progress again | 4 MB, cut offered, resumed at 12 MB | Pass | [wifi](phase-1/voice-12-download-wifi-rerun.png), [cut](phase-1/voice-13-download-cut-rerun.png), [resumed](phase-1/voice-14-download-resumed-rerun.png) |
+| V05 | Leave voice mode and come back | The download keeps going, listening starts | As expected | Pass | Accessibility tree only |
+| X11 | Keyboard after settings, help and voice (chat) | It stays closed | Closed after each | Pass | [view](phase-1/keyboard-1d-chat-after-settings.png) |
+| X12 | Keyboard after the code screen (sign-up with a registered address) | It stays closed | Closed after going back with the keyboard open | Pass | [view](phase-1/keyboard-1d-after-code-screen.png) |
+| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `c7bd4d8` (F12), fixed in `bb6c78c` and not re-captured | Pass with finding | [settings](phase-1/scale200-settings-top-rerun.png), [dialog](phase-1/scale200-delete-confirm-rerun.png), [chat](phase-1/scale200-chat-rerun.png) |
+| X14 | Text at 200 %: voice mode | Reply readable, labels whole | Failed on `c7bd4d8` (F17, F18), passes on `bb6c78c` | Pass after fix | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) |
+| X15 | Contrast | 4.5:1 text, 3:1 input border | Computed from the new colors: secondary text 6.05 on cream, 4.84 on the tab track, input border 3.44 on cream | Pass | Computed |
+
+Checks on `bb6c78c`: `flutter analyze` no issues, `dart format` no changes, `flutter test` 450 passed. In `api/`: `npm run typecheck` clean, `npm test` 581 passed, `npm run build` clean.
+
+TalkBack was enabled on the emulator, but its speech was not captured on this run. The accessibility tree shows one node per switch row, a separate show-password button and one node for the consent row, which is what TalkBack reads. A spoken check of F01 to F03 is still pending.
 
 ## Cross-screen checks
 
@@ -165,18 +193,20 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F02 | Consent checkbox (X04) | The checkbox is read with its label | "not checked, Check box". The label is a separate node whose focus area covers most of the screen | S2 | [view](phase-1/talkback-consent-consent-label.png) | 1c | — |
 | F03 | Reminder and read-aloud switches (X04) | The switch is read with its name | "off, Switch" in settings. The onboarding reminder switch has no name in the accessibility tree | S2 | [view](phase-1/talkback-settings-switch.png) | 1c for onboarding, 1d for settings | — |
 | F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers help access during onboarding | Pending owner decision (the audit proposed S2) | [view](phase-1/onboarding-09-help-step.png) | The owner decides on help access during onboarding | — |
-| F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Reconfirm in 1b, fix in 1d | — |
-| F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Triage with #186 | — |
-| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | Reproduced in the interface: it stays. Signing in clears it, so it does not block sign-up or sign-in. The HTTP 401 that raised the notice is inferred | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | — |
-| F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | — |
+| F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Fixed in chat, settings and the code screen | — |
+| F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Re-triaged: target Phase 7 (the session notice needs the navigation redesign) | — |
+| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | Reproduced in the interface: it stays. Signing in clears it, so it does not block sign-up or sign-in. The HTTP 401 that raised the notice is inferred | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | `bb6c78c` |
+| F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | `bb6c78c` |
 | F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/WGuillenDev/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fix or schedule | — |
 | F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fix or schedule | — |
-| F11 | Sign-in, sign-up, help (X09) | 4.5:1 for text, 3:1 for control borders | Secondary text on cream 4.49. Unselected mode tab 3.60. Field border 1.25 on cream | S3 | [view](phase-1/access-01-sign-in.png) | Fix or schedule | — |
-| F12 | Delete dialog at 200 % (X08) | Label inside the button with padding | Two lines touch the button edges | S3 | [view](phase-1/scale200-delete-confirm.png) | Fix or schedule | — |
-| F13 | Sign-in tabs and Aquí Estoy button at 200 % | Comfortable padding | «Crear cuenta» and the call label touch their edges | S4 | [view](phase-1/scale200-sign-in-bottom.png) | Fix or schedule | — |
-| F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fix or schedule | — |
-| F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Fix or schedule | — |
-| F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Reconfirm before fixing | — |
+| F11 | Sign-in, sign-up, help (X09) | 4.5:1 for text, 3:1 for control borders | Secondary text on cream 4.49. Unselected mode tab 3.60. Field border 1.25 on cream | S3 | [view](phase-1/access-01-sign-in.png) | Fix or schedule | `bb6c78c` |
+| F12 | Delete dialog at 200 % (X08) | Label inside the button with padding | Two lines touch the button edges | S3 | [view](phase-1/scale200-delete-confirm.png) | Fix or schedule | `bb6c78c` |
+| F13 | Sign-in tabs and Aquí Estoy button at 200 % | Comfortable padding | «Crear cuenta» and the call label touch their edges | S4 | [view](phase-1/scale200-sign-in-bottom.png) | Fix or schedule | `bb6c78c` |
+| F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fix or schedule | `bb6c78c` |
+| F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Target Phase 7 (sign-up layout) | — |
+| F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Target Phase 7 (reconfirm on the redesigned help screen) | — |
+| F17 | Voice mode at 200 % text | The reply text stays readable | The reply was hidden behind the controls and the screen could not scroll | S2 | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) | Fixed | `bb6c78c` |
+| F18 | Voice mode at 200 % text | «Terminar» stays whole | Broke into «Termin» and «ar» | S3 | [before](phase-1/scale200-voice-rerun.png) | Fixed | `bb6c78c` |
 
 ## Fixes in `c7bd4d8` (local, 2026-12-01)
 
@@ -191,6 +221,10 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F10 | The app declares the `es` locale, so «Atrás» and the dialog labels are Spanish | Back-button lookups use «Atrás» |
 
 Checks on `c7bd4d8`: `flutter analyze` no issues, `dart format` no changes, `flutter test` 448 passed. `api/` is unchanged, so its checks were not rerun. F06 to F08 and F11 to F16 stay open for a later delivery.
+
+## Staging auth setup (2026-12-01)
+
+After the maintainer saved the Gmail sender in staging, the panel accepted edits to the email templates. Done and read back after a reload: the confirmation and recovery templates from `infra/auth/` with the subject «Tu código de marlix»; Email OTP length changed from 8 to 6; minimum password length changed from 6 to 8; Confirm email turned on. Email OTP expiration was already 3600 seconds. The integration suite needs Confirm email off, so switch it back before running `node tool/verify-integration.mjs staging`.
 
 ## Pending checks
 
