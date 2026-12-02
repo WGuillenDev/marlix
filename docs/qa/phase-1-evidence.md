@@ -197,6 +197,7 @@ Release APK built from `b9011e1` on `Pixel_8` against staging, then rebuilt from
 | V08 | Start the download over mobile data | Progress shows | «Descargando la voz, 0 MB de 401 MB» and the chat stayed usable | Pass | [view](phase-1/voice-17-mobile-data-downloading.png) |
 | T06 | Reminder delivery | A notification at the chosen time | Set to 22:00 (the picker, in Spanish, read 22:00). The notification «marlix» arrived at 22:00 to 22:02, inside the alarm window | Pass | [time](phase-1/reminder-01-time-set.png), [shade](phase-1/reminder-02-notification-shade.png) |
 | F21 | Text of the delivered reminder | Voseo | It read «Me acordé de ti. Cuando tengas un ratito…», tuteo | Fail, fixed | [shade](phase-1/reminder-02-notification-shade.png) |
+| F22 | Voice mode, download cut (V04) | A short message the person can act on | The card shows the raw exception text, including the full download address with its signature. The address is hidden in the screenshot | S3 | [view](phase-1/voice-13-download-cut-rerun.png) | Target Phase 10 (voice mode redesign): show a plain message and keep the technical text out of the screen | — |
 | E07 | Sign-up code resend with a new address | A new code, accepted | The countdown restarted after the resend and the code from the resend was accepted, then onboarding opened | Pass | [view](phase-1/email-11-signup-resent.png) |
 | T07 | Delete the account from settings | Password asked, account removed, sign-in refused | The dialog asked for the password. Afterwards «Tu cuenta y todos tus datos se eliminaron.» showed, and signing in again gave «El correo o la contraseña no son correctos.» | Pass | [dialog](phase-1/settings-10-delete-confirm-final.png), [deleted](phase-1/settings-11-account-deleted.png), [refused](phase-1/settings-12-deleted-account-rejected.png) |
 | M01 | Voice mode on the S24: listening and speaking | The phone hears, the reply is spoken | Spoken input was heard and answered aloud with the phone voice. The counter dropped from 100 to 96 across four turns | Pass | Owner's report |
@@ -280,7 +281,7 @@ None of the exit criteria is open. What stays outside this phase:
 | Item | Target |
 | --- | --- |
 | F06, F15, F16 (S3, S4) | Phase 7 |
-| F20 (S3) | Phase 10 |
+| F20, F22 (S3) | Phase 10 |
 | A23, A29 and S03 stay «Fail» on the audited build. The fixes for F07 and F08 (`c832e18`) are covered by widget tests, not by a device re-run | Re-run on the redesigned screens in Phase 7 |
 | Rows with no screenshot: A09 (script), S01, V05, X01, X15 (computed or tree), M01, M02, X16 (owner's report on the S24) | Not an exit criterion. Each row names its source |
 | Issues #186, #187, #188 | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
