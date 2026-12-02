@@ -77,7 +77,7 @@ class CredentialField extends StatelessWidget {
               fillColor: AppColors.white,
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               suffixIcon: suffix,
-              enabledBorder: border(AppColors.line),
+              enabledBorder: border(AppColors.fieldBorder),
               focusedBorder: border(AppColors.tanDark),
               errorBorder: border(AppColors.crisis, 2),
               focusedErrorBorder: border(AppColors.crisis, 2),

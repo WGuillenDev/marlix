@@ -50,6 +50,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _mode = mode;
       _emailError = _passwordError = _birthDateError = _formError = null;
     });
+    // A notice about the last session or account is not about the new one (#186).
+    ref.read(sessionEndedProvider.notifier).set(false);
+    ref.read(accountDeletedProvider.notifier).set(false);
+  }
+
+  // Coming back from the code screen must not reopen the keyboard (#188).
+  Future<void> _openCodeScreen(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    // The route hands focus back after it closes, so drop it once that settled.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => FocusManager.instance.primaryFocus?.unfocus(),
+    );
   }
 
   Future<void> _submit() async {
@@ -75,9 +87,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         }
         if (mounted && auth.userId == null) {
           _password.clear();
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => EmailCodeScreen(email: _email.text.trim())),
-          );
+          await _openCodeScreen(EmailCodeScreen(email: _email.text.trim()));
         }
       } else {
         await auth.signIn(email: _email.text, password: _password.text);
@@ -232,11 +242,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       TextButton(
                         onPressed: _busy
                             ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      EmailCodeScreen(email: _email.text.trim(), recovery: true),
-                                ),
+                            : () => _openCodeScreen(
+                                EmailCodeScreen(email: _email.text.trim(), recovery: true),
                               ),
                         child: const Text('Olvidé mi contraseña'),
                       ),
@@ -324,8 +331,8 @@ class _ModeSwitch extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () => onChanged(value),
-              child: SizedBox(
-                height: 48,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Center(
                   child: Text(
                     label,

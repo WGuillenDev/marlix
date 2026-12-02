@@ -104,7 +104,7 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen> with WidgetsB
       _ => switch (phase) {
         ConversationPhase.paused => 'Tocá el micrófono para seguir hablando.',
         ConversationPhase.speaking => 'Si hablas, marlix se detiene y te escucha.',
-        _ => 'Habla con naturalidad; respondo cuando hagas una pausa.',
+        _ => 'Hablá con naturalidad; respondo cuando hagás una pausa.',
       },
     };
   }
@@ -176,34 +176,44 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen> with WidgetsB
             children: [
               _TopBar(onHelp: _openHelp),
               if (chat.usage case final usage?) UsageChip(usage: usage),
-              const VoiceModelCard(),
+              // Scrolls so large text never hides the reply behind the controls.
               Expanded(
-                child: Column(
-                  children: [
-                    const Expanded(child: _BigAvatar()),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(status, style: AppText.heading, textAlign: TextAlign.center),
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(32, typing ? 0 : 8, 32, 0),
-                      child: SizedBox(
-                        height: typing ? 0 : 72,
-                        child: caption == null || typing
-                            ? null
-                            : Text(
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const VoiceModelCard(),
+                          SizedBox(
+                            height: (box.maxHeight * 0.55).clamp(160.0, 420.0),
+                            child: const _BigAvatar(),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                status,
+                                style: AppText.heading,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          if (caption != null && !typing)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(32, 8, 32, 8),
+                              child: Text(
                                 caption,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: AppText.body.copyWith(color: AppColors.textSecondary),
                               ),
+                            ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
               if (_writing)
@@ -435,8 +445,9 @@ class _SmallAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 88,
+    // Grows with the text size so a label never breaks in the middle of a word.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 88),
       child: Column(
         children: [
           IconButton(
@@ -455,6 +466,7 @@ class _SmallAction extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
+            softWrap: false,
             style: AppText.caption.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,

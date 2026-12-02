@@ -250,6 +250,24 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('going back from the code screen keeps the keyboard closed (#188)', (tester) async {
+      await openSignUp(tester);
+      await fill(tester, 'Correo', 'beto@example.com');
+      await fill(tester, 'Contraseña', 'una-contraseña-larga');
+      await fill(tester, 'Fecha de nacimiento', '02111985');
+      await submit(tester, 'Crear cuenta');
+      await settle(tester);
+      await tester.tap(find.byType(TextField).first);
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Atrás'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Crear cuenta'), findsWidgets);
+      expect(FocusManager.instance.primaryFocus?.context?.widget, isNot(isA<EditableText>()));
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('asks for the birth date and creates the account', (tester) async {
       await openSignUp(tester);
 
@@ -407,6 +425,16 @@ void main() {
       expect(signedIn.userId, isNull);
       expect(find.byType(AuthScreen), findsOneWidget);
       expect(find.text('Tu sesión terminó. Volvé a entrar para seguir.'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Crear cuenta'));
+      await tester.pump();
+      expect(
+        find.text('Tu sesión terminó. Volvé a entrar para seguir.'),
+        findsNothing,
+        reason: 'the notice is about the last session, not the new account (#186)',
+      );
+      await tapVisible(tester, find.text('Entrar').first);
+      await tester.pump();
 
       await fill(tester, 'Correo', 'ana@example.com');
       await fill(tester, 'Contraseña', 'contraseña-de-ana');
