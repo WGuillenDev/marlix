@@ -8,7 +8,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 | --- | --- | --- |
 | [0. Plan consolidation](#phase-0-plan-consolidation) | `[x]` Complete | Plan and documentation in `a379210` through `47aa03f` |
 | [A0. Architecture move](#phase-a0-architecture-move) | `[x]` Complete. Staging validation of `9ecf7d2` ran after its production deploy | [A0 evidence](../qa/phase-a0-evidence.md) |
-| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[ ]` In progress. 1a: sign-up, access, help and the email codes pass. 1b: chat, settings and the voice entry re-run on the release APK, with listening, speaking, history, the daily limit and TalkBack speech still open. Fixes for F01–F18 except F06, F15 and F16 (target Phase 7) are committed locally in `bb6c78c`, not pushed | [Phase 1 evidence](../qa/phase-1-evidence.md) |
+| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[ ]` In progress. 1a: sign-up, access, help and the email codes pass. 1b: chat, settings and the voice entry re-run on the release APK, with listening, speaking, history, the daily limit and TalkBack speech still open. Fixes for F01–F18 except F06, F15 and F16 (target Phase 7) are committed locally in `c832e18`, not pushed | [Phase 1 evidence](../qa/phase-1-evidence.md) |
 | [2. DeepSeek evaluation](#phase-2-deepseek-evaluation) | `[ ]` Pending | — |
 | [3. Android voice spike](#phase-3-android-voice-spike) | `[ ]` Pending | — |
 | [4. Reusable mascot spike](#phase-4-reusable-mascot-spike) | `[ ]` Pending | — |
@@ -29,7 +29,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 
 ### Where to resume
 
-1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. Staging SMTP is set and the six-digit templates are installed, and sign-up and recovery passed with a real mailbox on 2026-12-01 ([E01 to E06](../qa/phase-1-evidence.md#steps-account-emails-with-a-real-mailbox-2026-12-01)). Phase 1a was authorized on 2026-11-25. Fixes F01–F05, F09 and F10 are in the local commit `c7bd4d8`. Pending: the owner decides F04, the emulator re-run of every audited step, the 1b steps in the [evidence](../qa/phase-1-evidence.md#not-audited-in-1b), the S3 and S4 findings not yet fixed, and the push approval.
+1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. Staging SMTP is set and the six-digit templates are installed, and sign-up and recovery passed with a real mailbox on 2026-12-01 ([E01 to E06](../qa/phase-1-evidence.md#steps-account-emails-with-a-real-mailbox-2026-12-01)). Phase 1a was authorized on 2026-11-25. Fixes F01–F05, F09 and F10 are in the local commit `298c86c`. Pending: the owner decides F04, the emulator re-run of every audited step, the 1b steps in the [evidence](../qa/phase-1-evidence.md#not-audited-in-1b), the S3 and S4 findings not yet fixed, and the push approval.
 
 ## 1. Verified initial state
 
