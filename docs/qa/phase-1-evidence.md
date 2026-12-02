@@ -181,7 +181,7 @@ Release APK built from `c832e18` with `flutter build apk --release --dart-define
 
 Checks on `c832e18`: `flutter analyze` no issues, `dart format` no changes, `flutter test` 450 passed. In `api/`: `npm run typecheck` clean, `npm test` 581 passed, `npm run build` clean.
 
-TalkBack was enabled on the emulator, but its speech was not captured on this run. The accessibility tree shows one node per switch row, a separate show-password button and one node for the consent row, which is what TalkBack reads. A spoken check of F01 to F03 is still pending.
+TalkBack was enabled on the emulator, but its speech was not captured on this run. The accessibility tree shows one node per switch row, a separate show-password button and one node for the consent row, which is what TalkBack reads. The spoken check of F01 and F02 was done later on the S24 (X17).
 
 ## Final run: emulator and Galaxy S24 (2026-12-01)
 
@@ -202,13 +202,13 @@ Release APK built from `b9011e1` on `Pixel_8` against staging, then rebuilt from
 | M01 | Voice mode on the S24: listening and speaking | The phone hears, the reply is spoken | Spoken input was heard and answered aloud with the phone voice. The counter dropped from 100 to 96 across four turns | Pass | Owner's report |
 | M02 | Interrupt a spoken reply | The voice stops and the new phrase is understood | The voice stopped. The owner's «pará» was sent as «Nuestra y momentos trae.», words of marlix's own reply (F19). After the fix the owner reported that «pará» works, with a short silence after it (F20) | Fail, then pass with finding | Owner's report |
 | X16 | TalkBack on the S24 inside marlix | Selected items read correctly | The owner reported that every item they selected read correctly, including the settings switch rows (F03). This is a general navigation check, not a check of F01 or F02 | Pass | Owner's report |
-| X17 | F01 and F02 as TalkBack reads them | One node per row, the show-password button apart | Accessibility tree on the emulator: the consent row is one node, checkable and checked after tapping it. The password field and «Mostrar contraseña» are separate nodes. The speech overlay of TalkBack did not appear on this emulator (the service stalled with a not-responding dialog), so the spoken output was not captured there | Pass by tree, speech not captured | [consent](phase-1/onboarding-17-consent-checkbox-rerun.png) |
+| X17 | F01 and F02 read aloud by TalkBack on the S24 | The password field and «Mostrar contraseña» are read apart. The consent checkbox is read with its text and state | The owner listened while the agent drove the S24 (release build of the candidate). Sign-in: the password field read as an edit field named «Contraseña», then one swipe right read «Mostrar contraseña» as its own button. Consent, on a new sign-up with a real code: one touch read the consent sentence with «no marcada», and the double tap read it as marcada. The owner confirmed each reading by listening | Pass | Owner's report; [consent checked](phase-1/onboarding-18-consent-checkbox-s24.png) |
 
 **What was checked with TalkBack, and what was not.**
 
-- **Checked by listening (owner, S24, inside marlix):** the items the owner selected read correctly, among them the settings rows. The owner named no screen or item beyond that. It is recorded as a general navigation check (X16). It is not evidence for F01 or F02, because the owner did not report going through the sign-in password field, the show-password button or the consent checkbox.
-- **Checked by the accessibility tree (agent, emulator):** the consent row is one node that is checkable and read as checked after tapping it (F02). The sign-in password field and «Mostrar contraseña» are separate nodes (F01). The two switch rows in settings read as one node each, with title and description (F03). These are the nodes TalkBack reads, not its speech.
-- **Not captured:** the speech of TalkBack for F01 and F02. On the emulator the service stalled (an «isn't responding» dialog) and the speech overlay never showed, and the swipe order was not exercised. The S24 was not used for F01 and F02.
+- **Checked by listening (owner, S24, inside marlix), general:** the items the owner selected read correctly, among them the settings rows (X16).
+- **Checked by listening (owner, S24), F01 and F02 (X17):** the owner heard the sign-in password field, the separate show-password button and the consent checkbox with its sentence and state, while the agent drove the touches over adb. The agent cannot hear TalkBack, so the owner's confirmation is the evidence. The screenshot shows the checked box, not TalkBack's focus.
+- **Checked by the accessibility tree (agent, emulator):** the consent row is one node that is checkable, the password field and «Mostrar contraseña» are separate nodes, and the two settings switch rows read as one node each (F01 to F03). The speech overlay of TalkBack did not show on the emulator.
 
 TalkBack, the S24 and the emulator were returned to their normal settings after each run.
 
@@ -281,7 +281,6 @@ None of the exit criteria is open. What stays outside this phase:
 | --- | --- |
 | F06, F15, F16 (S3, S4) | Phase 7 |
 | F20 (S3) | Phase 10 |
-| TalkBack speech for F01 and F02 was not captured. The accessibility tree covers them and the owner's S24 pass was general (see X16 and X17) | Listen to both on the redesigned screens in Phase 7 |
 | A23, A29 and S03 stay «Fail» on the audited build. The fixes for F07 and F08 (`c832e18`) are covered by widget tests, not by a device re-run | Re-run on the redesigned screens in Phase 7 |
 | Rows with no screenshot: A09 (script), S01, V05, X01, X15 (computed or tree), M01, M02, X16 (owner's report on the S24) | Not an exit criterion. Each row names its source |
 | Issues #186, #187, #188 | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
