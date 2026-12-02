@@ -16,7 +16,7 @@ services:
     # The CI reads this line, so the version Dependabot bumps is the one tested.
     # Pinned by digest: a tag can be republished, a digest cannot (S3-7).
     # Dependabot updates the tag and the digest together.
-    image: supabase/postgres:17.11.0.019@sha256:eca9f664ced0c453ae499e75bb503283831c94f2eef69fc2e69bf86f70278ddc
+    image: supabase/postgres:17.12.0.005@sha256:df59ef0172dec80053ea186542ba12c8719bb5ca38abbecffd6b7cd6b4075994
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
