@@ -1,6 +1,6 @@
 | `c7bd4d8` proposes a help button on every step. Awaits the owner || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` |# Phase 1 evidence: UX audit
 
-Delivery 1a covers sign-up, access, recovery and help. It is **not verified yet**. The [pending checks](#pending-checks) list what is missing.
+Delivery 1a covers sign-up, access, recovery and help. The six-digit sign-up and recovery flows now pass with a real mailbox (see [E01 to E06](#steps-account-emails-with-a-real-mailbox-2026-12-01)). The [pending checks](#pending-checks) list what is still missing for the phase.
 
 ## Candidate and environment
 
@@ -140,6 +140,21 @@ These steps have no result yet. 1b stays open until they pass or fail with evide
 | Across screens | TalkBack, text at 200 %, contrast and 48 dp targets on chat, voice and settings | Not reached. 1a covered sign-in, onboarding, help and settings only |
 | Issues | #186, #187 and #188 re-triage | #188 reconfirmed above. #186 and #187 keep their 1a findings |
 
+## Steps: account emails with a real mailbox (2026-12-01)
+
+Release APK from `bb6c78c` on `Pixel_8` against staging with the Gmail sender and the six-digit templates installed. The mailbox is the maintainer's. The maintainer read each code from the mailbox and gave it to the audit, which typed it in the app. The address, codes and passwords are not recorded here.
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| E01 | Sign up with a new address (18 years old today) | Code screen, and an email with a six-digit code | Code screen. The code arrived and had six digits | Pass | [view](phase-1/email-01-code-screen.png) |
+| E02 | Enter the code | Account confirmed, onboarding opens | As expected | Pass | [code](phase-1/email-02-code-entered.png), [onboarding](phase-1/email-03-after-verify.png) |
+| E03 | Request recovery for that address | Code screen, and an email with a code | As expected. The recovery copy no longer mentions signing in again (F14) | Pass | [request](phase-1/email-04-recovery-request.png), [code screen](phase-1/email-05-recovery-code-screen.png) |
+| E04 | Resend the recovery code after the 60 second wait | The countdown restarts and a newer code arrives | The countdown restarted and the code from the resend was accepted | Pass | [view](phase-1/email-06-recovery-resent.png) |
+| E05 | Enter the code, then a new password | New-password form, then «Tu contraseña cambió» | As expected | Pass | [code](phase-1/email-07-recovery-code-entered.png), [form](phase-1/email-08-recovery-new-password.png), [done](phase-1/email-09-recovery-done.png) |
+| E06 | Sign in with the new password | Signed in | Signed in. Onboarding opened because this account had not finished it | Pass | [view](phase-1/email-10-signed-in-new-password.png) |
+
+Not run: the resend of a **sign-up** code (E04 covers the recovery resend), the delivery time of each email, and the expired-code case. The maintainer did not report whether the first recovery email and the resend both arrived. The sign-up and recovery flows closed with the pending checks below now passing, except those items.
+
 ## Re-run on the fixed build (2026-12-01)
 
 Release APK built from `bb6c78c` with `flutter build apk --release --dart-define-from-file=config/staging.json`, SHA-256 `1900267890122c51d16d68fdf9e445b64c91b3496edb4445db9f295d1e379e94`, on `Pixel_8` against staging. The first rows ran on the build from `c7bd4d8` (SHA-256 `b084a2fb12c853209ed2c3a72db226a8fb8044bf5e6e1706a5b8faa62e205350`). The account is a new fictitious `example.com` address, created while staging still auto-confirmed.
@@ -228,11 +243,17 @@ After the maintainer saved the Gmail sender in staging, the panel accepted edits
 
 ## Pending checks
 
-1a stays open until these pass ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)). The other steps of this delivery have a result above, and the owner's decision on F04 is also pending.
+Phase 1 stays open. D13 and the owner's decision on F04 are closed. These items keep the exit gate from passing.
 
-| Check | Blocker | Next action |
+| Check | Why it is open | Next action |
 | --- | --- | --- |
-| Six-digit sign-up code: delivery, resend, successful verification, entry into onboarding | D13: staging email | The maintainer confirms SMTP. Then install the templates from `infra/auth/`, require email confirmation and run the flow with a real mailbox |
-| Recovery code: delivery, successful verification, new password, final screen, sign-in with the new password | D13: staging email | Same session as above |
+| Sign-up resend with a real mailbox, delivery time and expired code | Only the recovery resend ran (E04) | One more code from the maintainer |
+| TalkBack speech for F01 to F03 | TalkBack was on, but its speech was not captured. The accessibility tree shows the fixed nodes | Capture the speech with the TalkBack speech overlay, or on a phone |
+| Chat: history paging, the warning before the daily limit and the limit | The counter is at 98 of 100 and each message needs a real call spaced 25 seconds on free Groq | A staging account with a lower limit, or a long run |
+| Voice mode: download with no space and over mobile data | No space needs a nearly full disk. The mobile data screenshots are from an unrecorded run | Re-run on the emulator with a metered connection |
+| Voice mode: listening, speaking, interruption, errors | The emulator has no spoken input and the owner does not speak during audio tests | Galaxy S24, which belongs to Phase 10 |
+| Settings: account deletion from settings, reminder delivery | Not reached | Next session |
+| Release APK: full re-run of every audited step on `bb6c78c` | Part of the steps ran on `c7bd4d8` | Re-run the remaining 1a steps |
+| Issues #186, #187, #188 | The fixes are local | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
 
-Not exercised in this delivery: the messages for too many attempts and for a password the server rejects, and TalkBack swipe order. TalkBack covered the controls listed in X02 to X04 by touch focus. The screenshots for 200 % text and TalkBack cover only the screens listed.
+Not exercised: the messages for too many attempts and for a password the server rejects, and TalkBack swipe order.
