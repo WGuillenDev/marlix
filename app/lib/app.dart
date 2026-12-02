@@ -64,7 +64,6 @@ class _MarlixAppState extends ConsumerState<MarlixApp> with WidgetsBindingObserv
       title: 'marlix',
       theme: AppTheme.light(),
       debugShowCheckedModeBanner: false,
-      // Spanish only: the framework's own labels (back, dismiss, pickers) read in Spanish too.
       locale: const Locale('es'),
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

@@ -86,8 +86,8 @@ void main() {
       await tester.pump();
       await _openVoiceMode(tester);
 
-      // The test font is wider than the real one, so the layout itself is checked on the
-      // emulator (docs/qa/phase-1). Here: labels never wrap, and a long screen scrolls.
+      // The test font is wider than the real one and overflows, so the layout itself is
+      // checked on the emulator (docs/qa/phase-1).
       tester.takeException();
       expect(tester.widget<Text>(find.text('Terminar')).softWrap, isFalse);
       expect(find.byType(SingleChildScrollView), findsWidgets);

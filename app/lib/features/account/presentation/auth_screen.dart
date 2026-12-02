@@ -55,10 +55,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     ref.read(accountDeletedProvider.notifier).set(false);
   }
 
-  // Coming back from the code screen must not reopen the keyboard (#188).
   Future<void> _openCodeScreen(Widget screen) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
-    // The route hands focus back after it closes, so drop it once that settled.
+    // The closed route hands focus back to the field, which reopens the keyboard (#188).
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => FocusManager.instance.primaryFocus?.unfocus(),
     );

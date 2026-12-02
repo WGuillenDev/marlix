@@ -85,7 +85,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              // Help stays one tap away on every step, also before consent.
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Stack(
