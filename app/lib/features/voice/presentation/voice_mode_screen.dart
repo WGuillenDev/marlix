@@ -94,15 +94,15 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen> with WidgetsB
   String _hint(ConversationPhase phase, SpeechState speech, bool limitReached) {
     if (limitReached) return 'Mañana volvemos a hablar.';
     return switch (speech) {
-      SpeechDenied(blocked: false) => 'Necesito el micrófono para escucharte. Toca el botón para permitirlo o escríbele con el botón Chat.',
-      SpeechDenied(blocked: true) => 'El micrófono está bloqueado. Toca el botón para abrir los Ajustes o escríbele con el botón Chat.',
+      SpeechDenied(blocked: false) => 'Necesito el micrófono para escucharte. Tocá el botón para permitirlo o escribile con el botón Chat.',
+      SpeechDenied(blocked: true) => 'El micrófono está bloqueado. Tocá el botón para abrir los Ajustes o escribile con el botón Chat.',
       SpeechProblem(failure: SpeechFailure.unavailable) =>
         'Este teléfono no puede reconocer la voz. Escríbele con el botón Chat.',
       SpeechProblem(failure: SpeechFailure.noSpeech) =>
-        'No te escuché. Toca el micrófono para seguir hablando.',
-      SpeechProblem() => 'No pude escucharte. Toca el micrófono para intentarlo otra vez o escríbele con el botón Chat.',
+        'No te escuché. Tocá el micrófono para seguir hablando.',
+      SpeechProblem() => 'No pude escucharte. Tocá el micrófono para intentarlo otra vez o escribile con el botón Chat.',
       _ => switch (phase) {
-        ConversationPhase.paused => 'Toca el micrófono para seguir hablando.',
+        ConversationPhase.paused => 'Tocá el micrófono para seguir hablando.',
         ConversationPhase.speaking => 'Si hablas, marlix se detiene y te escucha.',
         _ => 'Habla con naturalidad; respondo cuando hagas una pausa.',
       },

@@ -6,6 +6,7 @@ import 'package:marlix/features/conversation/presentation/chat_screen.dart';
 import 'package:marlix/features/account/presentation/onboarding_screen.dart';
 import 'package:marlix/features/account/presentation/auth_screen.dart';
 import 'package:marlix/features/avatar/presentation/avatar_marlix.dart';
+import 'package:marlix/features/safety/presentation/help_screen.dart';
 
 import '../helpers/fake_backend.dart';
 
@@ -120,9 +121,9 @@ void main() {
       expect(find.textContaining('Soy compañía para conversar'), findsOneWidget);
       expect(find.textContaining('No doy diagnósticos ni reemplazo a un'), findsOneWidget);
       expect(find.textContaining('Guardo tus mensajes 90 días'), findsOneWidget);
-      expect(find.textContaining('Puedes verlos, editarlos y borrarlos'), findsOneWidget);
+      expect(find.textContaining('Podés verlos, editarlos y borrarlos'), findsOneWidget);
       expect(find.textContaining('Nunca guardo cédula, tarjetas ni diagnósticos'), findsOneWidget);
-      expect(find.textContaining('Puedes eliminar tu cuenta'), findsOneWidget);
+      expect(find.textContaining('Podés eliminar tu cuenta'), findsOneWidget);
     });
 
     testWidgets('it cannot continue without ticking the consent', (tester) async {
@@ -178,8 +179,105 @@ void main() {
       await toHelp(tester);
 
       expect(find.text('Si no estás bien, aquí hay ayuda'), findsOneWidget);
-      expect(find.textContaining('Toca el salvavidas'), findsOneWidget);
+      expect(find.textContaining('Tocá el salvavidas'), findsOneWidget);
       expect(find.text('También funciona sin internet.'), findsOneWidget);
+    });
+  });
+
+  group('accessibility', () {
+    testWidgets('the consent checkbox is read with its label and state', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openChat(tester, backend: newUser());
+      await toConsent(tester);
+
+      expect(
+        tester.getSemantics(find.byType(Checkbox)),
+        isSemantics(
+          label: 'Entiendo y acepto cómo marlix usa mis datos.',
+          hasCheckedState: true,
+          isChecked: false,
+        ),
+      );
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.byType(Checkbox)),
+        isSemantics(hasCheckedState: true, isChecked: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the reminders switch is read with its question', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openChat(tester, backend: newUser());
+      await toConsent(tester);
+      await acceptConsent(tester);
+
+      expect(tester.getSemantics(remindersSwitch).label, contains('¿Te saludo todos los días?'));
+      semantics.dispose();
+    });
+  });
+
+  group('help during the steps', () {
+    final helpButton = find.byKey(const Key('onboarding-help'));
+
+    Future<void> goToStep(WidgetTester tester, int step) async {
+      if (step >= 1) await toConsent(tester);
+      if (step >= 2) await acceptConsent(tester);
+      if (step >= 3) {
+        await tester.tap(continueButton);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    for (var step = 0; step < OnboardingScreen.steps; step++) {
+      testWidgets('step ${step + 1} opens the help lines and comes back to the same step', (
+        tester,
+      ) async {
+        await openChat(tester, backend: newUser());
+        await goToStep(tester, step);
+        final title = find.byType(OnboardingScreen);
+        expect(title, findsOneWidget);
+        final size = tester.getSize(helpButton);
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+
+        await tester.tap(helpButton);
+        await tester.pumpAndSettle();
+        expect(find.byType(HelpScreen), findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(HelpScreen), findsNothing);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+        expect(tester.state<State>(find.byType(OnboardingScreen)), isNotNull);
+        expect(
+          find.bySemanticsLabel(RegExp('Paso ${step + 1} de ${OnboardingScreen.steps}')),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('the help control has a Spanish accessibility label', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openChat(tester, backend: newUser());
+
+      final node = tester.getSemantics(find.byTooltip('Ayuda: 9-1-1 y otras líneas'));
+      expect(node.tooltip, 'Ayuda: 9-1-1 y otras líneas');
+      expect(node.flagsCollection.isButton, isTrue);
+      semantics.dispose();
+    });
+
+    testWidgets('it stays usable with text at 200 %', (tester) async {
+      await openChat(tester, backend: newUser());
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(helpButton).height, greaterThanOrEqualTo(48));
+      expect(tester.getRect(helpButton).right, lessThanOrEqualTo(360));
     });
   });
 
@@ -214,7 +312,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(microphone.asked, 0);
-      expect(find.textContaining('te lo pido cuando abras el modo voz'), findsOneWidget);
+      expect(find.textContaining('te lo pido cuando abrás el modo voz'), findsOneWidget);
     });
 
     testWidgets('a refusal in the system dialog is not an error', (tester) async {
@@ -226,7 +324,7 @@ void main() {
       await tester.tap(find.text('Permitir'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('te lo pido cuando abras el modo voz'), findsOneWidget);
+      expect(find.textContaining('te lo pido cuando abrás el modo voz'), findsOneWidget);
       expect(find.text('Continuar'), findsOneWidget);
     });
   });
@@ -242,7 +340,7 @@ void main() {
 
       expect(find.text('¿Te saludo todos los días?'), findsOneWidget);
       expect(find.textContaining('Sin culpas ni rachas'), findsOneWidget);
-      expect(find.textContaining('Si dices que no, no pasa nada'), findsOneWidget);
+      expect(find.textContaining('Si decís que no, no pasa nada'), findsOneWidget);
       expect(tester.widget<Switch>(remindersSwitch).value, isFalse);
       expect(reminders.scheduled, isEmpty);
     });
@@ -279,7 +377,7 @@ void main() {
       await tester.tap(remindersSwitch);
       await tester.pumpAndSettle();
       expect(tester.widget<Switch>(remindersSwitch).value, isFalse);
-      expect(find.textContaining('permite las notificaciones'), findsOneWidget);
+      expect(find.textContaining('permití las notificaciones'), findsOneWidget);
 
       await tester.tap(continueButton);
       await tester.pumpAndSettle();

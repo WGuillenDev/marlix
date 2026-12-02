@@ -40,14 +40,21 @@ class CredentialField extends StatelessWidget {
       borderSide: BorderSide(color: color, width: width),
     );
 
-    // Merged so screen readers announce the label with the field.
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppText.caption.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          TextField(
+    // The label belongs to the field node. The suffix keeps its own node, so
+    // a screen reader can focus the field and its button one at a time.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: AppText.caption.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          label: label,
+          child: TextField(
             controller: controller,
             keyboardType: keyboardType,
             autofillHints: autofillHints,
@@ -76,8 +83,8 @@ class CredentialField extends StatelessWidget {
               focusedErrorBorder: border(AppColors.crisis, 2),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

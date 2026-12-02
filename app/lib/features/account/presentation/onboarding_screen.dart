@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/application/api_exception.dart';
 import '../../../shared/presentation/app_theme.dart';
+import '../../safety/presentation/help_screen.dart';
 import '../../settings/presentation/reminders.dart';
 import '../../settings/presentation/reminders_toggle.dart';
 import '../../voice/composition/microphone_provider.dart';
@@ -84,9 +85,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         body: SafeArea(
           child: Column(
             children: [
+              // Help stays one tap away on every step, also before consent.
               Padding(
-                padding: const EdgeInsets.only(top: 24, bottom: 8),
-                child: _Progress(page: _page),
+                padding: const EdgeInsets.only(right: 8),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _Progress(page: _page),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        key: const Key('onboarding-help'),
+                        onPressed: () => Navigator.of(context).push(HelpScreen.route()),
+                        tooltip: 'Ayuda: 9-1-1 y otras líneas',
+                        icon: const Icon(Icons.support_rounded, color: AppColors.crisis),
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: PageView(

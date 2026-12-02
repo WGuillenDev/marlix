@@ -460,7 +460,7 @@ void main() {
       expect(find.text('En pausa'), findsOneWidget);
       expect(phone.recognizer.cancels, greaterThanOrEqualTo(1));
       expect(phone.supertonic.stops, greaterThan(stops), reason: 'marlix goes quiet');
-      expect(find.text('Toca el micrófono para seguir hablando.'), findsOneWidget);
+      expect(find.text('Tocá el micrófono para seguir hablando.'), findsOneWidget);
 
       final listens = phone.recognizer.listens;
       await tester.tap(find.byTooltip('Seguir hablando'));
@@ -665,7 +665,7 @@ void main() {
 
       expect(find.text('Descargando la voz'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.textContaining('Puedes seguir conversando'), findsOneWidget);
+      expect(find.textContaining('Podés seguir conversando'), findsOneWidget);
     });
 
     testWidgets('over mobile data it asks first and says what it costs', (tester) async {

@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marlix/features/account/presentation/auth_screen.dart';
+import 'package:marlix/features/account/presentation/credential_field.dart';
 import 'package:marlix/features/conversation/presentation/chat_screen.dart';
 import 'package:marlix/features/account/application/auth_service.dart';
 
 import '../helpers/fake_backend.dart';
 
 Finder field(String label) => find.descendant(
-  of: find.ancestor(of: find.text(label), matching: find.byType(MergeSemantics)),
+  of: find.ancestor(of: find.text(label), matching: find.byType(CredentialField)),
   matching: find.byType(TextField),
 );
 
@@ -153,6 +154,24 @@ void main() {
     expect(obscured(), isTrue);
   });
 
+  testWidgets('the eye button is its own accessibility node, apart from the password field', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await openSignedOut(tester);
+
+    final eye = tester.getSemantics(find.byTooltip('Mostrar contraseña'));
+    final password = tester.getSemantics(field('Contraseña'));
+
+    expect(eye.flagsCollection.isButton, isTrue);
+    expect(eye.tooltip, 'Mostrar contraseña');
+    expect(eye.label, isNot(contains('Contraseña')));
+    expect(password.label, contains('Contraseña'));
+    expect(password.label, isNot(contains('Mostrar')));
+    expect(password.tooltip, isNot(contains('Mostrar')));
+    semantics.dispose();
+  });
+
   testWidgets('the help lines are reachable without an account', (tester) async {
     await openSignedOut(tester);
 
@@ -206,7 +225,8 @@ void main() {
       await fill(tester, 'Código de 6 dígitos', '123456');
       await submit(tester, 'Verificar código');
       expect(find.text('Nueva contraseña'), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Atrás'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       expect(auth.recoveryEmail, isNull);
       expect(auth.userId, isNull);

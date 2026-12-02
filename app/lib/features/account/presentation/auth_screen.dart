@@ -295,7 +295,7 @@ class _Welcome extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Tu compañía para conversar, cuando quieras.',
+          'Tu compañía para conversar, cuando querás.',
           textAlign: TextAlign.center,
           style: AppText.body.copyWith(color: AppColors.textSecondary),
         ),
