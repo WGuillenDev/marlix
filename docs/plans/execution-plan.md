@@ -8,7 +8,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 | --- | --- | --- |
 | [0. Plan consolidation](#phase-0-plan-consolidation) | `[x]` Complete | Plan and documentation in `a379210` through `47aa03f` |
 | [A0. Architecture move](#phase-a0-architecture-move) | `[x]` Complete. Staging validation of `9ecf7d2` ran after its production deploy | [A0 evidence](../qa/phase-a0-evidence.md) |
-| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[ ]` 1a in progress: steps without email audited. Real code delivery awaits staging email. 1b started: chat basics, settings and the voice entry audited, the rest pending. 1c–1d pending | [Phase 1 evidence](../qa/phase-1-evidence.md) |
+| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[ ]` 1a in progress: steps without email audited. Real code delivery awaits staging email. 1b started: chat basics, settings and the voice entry audited, the rest pending. Fixes for F01–F05, F09 and F10 are committed locally in `c7bd4d8` (unit and widget tests only, not re-run on the emulator, not pushed) | [Phase 1 evidence](../qa/phase-1-evidence.md) |
 | [2. DeepSeek evaluation](#phase-2-deepseek-evaluation) | `[ ]` Pending | — |
 | [3. Android voice spike](#phase-3-android-voice-spike) | `[ ]` Pending | — |
 | [4. Reusable mascot spike](#phase-4-reusable-mascot-spike) | `[ ]` Pending | — |
@@ -29,7 +29,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 
 ### Where to resume
 
-1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. The maintainer completes staging SMTP setup ([D13](#9-decisions-that-need-the-owner)). Then configure the six-digit templates, verify sign-up and password recovery to close the [pending checks](../qa/phase-1-evidence.md#pending-checks). Phase 1a was authorized on 2026-11-25. Fixes and deliveries 1b through 1d await their own instruction.
+1. **Phase 1a.** The steps that need no email are recorded in the [Phase 1 evidence](../qa/phase-1-evidence.md#findings) with their findings. The maintainer completes staging SMTP setup ([D13](#9-decisions-that-need-the-owner)). Then configure the six-digit templates, verify sign-up and password recovery to close the [pending checks](../qa/phase-1-evidence.md#pending-checks). Phase 1a was authorized on 2026-11-25. Fixes F01–F05, F09 and F10 are in the local commit `c7bd4d8`. Pending: the owner decides F04, the emulator re-run of every audited step, the 1b steps in the [evidence](../qa/phase-1-evidence.md#not-audited-in-1b), the S3 and S4 findings not yet fixed, and the push approval.
 
 ## 1. Verified initial state
 

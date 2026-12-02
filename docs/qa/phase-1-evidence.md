@@ -1,4 +1,4 @@
-# Phase 1 evidence: UX audit
+| `c7bd4d8` proposes a help button on every step. Awaits the owner || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` || `c7bd4d8` |# Phase 1 evidence: UX audit
 
 Delivery 1a covers sign-up, access, recovery and help. It is **not verified yet**. The [pending checks](#pending-checks) list what is missing.
 
@@ -157,7 +157,7 @@ These steps have no result yet. 1b stays open until they pass or fail with evide
 
 ## Findings
 
-Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes). Fixes belong to delivery 1c or 1d and are not authorized yet, so no row has a fix commit.
+Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes). The fix commit `c7bd4d8` is local and unpushed. It was checked with unit and widget tests only. The emulator re-run of the audited steps has not been done, so no fix is verified on the device yet.
 
 | ID | Flow and step | Expected | Observed | Severity | Screenshot | Next action | Fix commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -177,6 +177,20 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fix or schedule | — |
 | F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Fix or schedule | — |
 | F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Reconfirm before fixing | — |
+
+## Fixes in `c7bd4d8` (local, 2026-12-01)
+
+| Finding | Change | Regression test |
+| --- | --- | --- |
+| F01 | The label belongs to the text field node and the show-password button keeps its own node | `auth_screen_test.dart` |
+| F02 | The consent checkbox and its text are one node | `onboarding_test.dart` |
+| F03 | Onboarding and settings switches are read with their title | `onboarding_test.dart`, `reminders_test.dart` |
+| F04 | Help button on every onboarding step (proposal, the owner decides) | `onboarding_test.dart` |
+| F05, #188 | Chat drops focus before opening help, voice or settings | `reminders_test.dart`, which fails without the fix |
+| F09, #187 | Voseo in the strings listed in F09, plus «Contame» in the spoken greeting | Existing text assertions updated |
+| F10 | The app declares the `es` locale, so «Atrás» and the dialog labels are Spanish | Back-button lookups use «Atrás» |
+
+Checks on `c7bd4d8`: `flutter analyze` no issues, `dart format` no changes, `flutter test` 448 passed. `api/` is unchanged, so its checks were not rerun. F06 to F08 and F11 to F16 stay open for a later delivery.
 
 ## Pending checks
 
