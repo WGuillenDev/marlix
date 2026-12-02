@@ -175,7 +175,7 @@ Release APK built from `c832e18` with `flutter build apk --release --dart-define
 | V05 | Leave voice mode and come back | The download keeps going, listening starts | As expected | Pass | Accessibility tree only |
 | X11 | Keyboard after settings, help and voice (chat) | It stays closed | Closed after each | Pass | [view](phase-1/keyboard-1d-chat-after-settings.png) |
 | X12 | Keyboard after the code screen (sign-up with a registered address) | It stays closed | Closed after going back with the keyboard open | Pass | [view](phase-1/keyboard-1d-after-code-screen.png) |
-| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed and re-captured on `b9011e1` at 200 %, where the button has room around its label | Pass | [settings](phase-1/scale200-settings-top-rerun.png), [dialog before](phase-1/scale200-delete-confirm-rerun.png), [dialog after](phase-1/scale200-delete-confirm-final.png), [chat](phase-1/scale200-chat-rerun.png) |
+| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed and re-captured on `2b0022a` at 200 %, where the button has room around its label | Pass | [settings](phase-1/scale200-settings-top-rerun.png), [dialog before](phase-1/scale200-delete-confirm-rerun.png), [dialog after](phase-1/scale200-delete-confirm-final.png), [chat](phase-1/scale200-chat-rerun.png) |
 | X14 | Text at 200 %: voice mode | Reply readable, labels whole | Failed on `298c86c` (F17, F18), passes on `c832e18` | Pass after fix | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) |
 | X15 | Contrast | 4.5:1 text, 3:1 input border | Computed from the new colors: secondary text 6.05 on cream, 4.84 on the tab track, input border 3.44 on cream | Pass | Computed |
 
@@ -185,7 +185,7 @@ TalkBack was enabled on the emulator, but its speech was not captured on this ru
 
 ## Final run: emulator and Galaxy S24 (2026-12-01)
 
-Release APK built from `b9011e1` on `Pixel_8` against staging, then rebuilt from `ba56e19` for the S24 (SM_S928B). Counters and history on the audit account were prepared in the staging database: 60 synthetic messages (`Mensaje sintético de prueba 1` to `60`) and the daily counter set to 88, later 99. Only the last three sends were real model calls. Those SQL steps replace about 98 real calls on shared free quota and are the only way the limit was reached.
+Release APK built from `2b0022a` on `Pixel_8` against staging, then rebuilt from `307a45b` for the S24 (SM_S928B). Counters and history on the audit account were prepared in the staging database: 60 synthetic messages (`Mensaje sintético de prueba 1` to `60`) and the daily counter set to 88, later 99. Only the last three sends were real model calls. Those SQL steps replace about 98 real calls on shared free quota and are the only way the limit was reached.
 
 | ID | Step | Expected | Observed | Result | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -252,9 +252,9 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Target Phase 7 (reconfirm on the redesigned help screen) | — |
 | F17 | Voice mode at 200 % text | The reply text stays readable | The reply was hidden behind the controls and the screen could not scroll | S2 | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) | Fixed | `c832e18` |
 | F18 | Voice mode at 200 % text | «Terminar» stays whole | Broke into «Termin» and «ar» | S3 | [before](phase-1/scale200-voice-rerun.png) | Fixed | `c832e18` |
-| F19 | Voice mode on the S24, interrupting a reply | The phrase heard is what the person said | The recognizer heard marlix's own voice and sent «Nuestra y momentos trae.» as the person's message, which spends one of the day's messages | S2 | Owner's report and chat view | Fixed. A phrase of three or more words counts as echo when 70 % of its words are in the reply. A bare stop word («pará», «para») is always the person, even when the reply contains it. Regression tests for both | `ba56e19`, `2cb1ec2` |
+| F19 | Voice mode on the S24, interrupting a reply | The phrase heard is what the person said | The recognizer heard marlix's own voice and sent «Nuestra y momentos trae.» as the person's message, which spends one of the day's messages | S2 | Owner's report and chat view | Fixed. A phrase of three or more words counts as echo when 70 % of its words are in the reply. A bare stop word («pará», «para») is always the person, even when the reply contains it. Regression tests for both | `307a45b`, `e57c203` |
 | F20 | Voice mode on the S24, saying «pará» over a reply | The reply stops at once and listening resumes | The reply sometimes lasts a moment, then a short silence follows. The log shows the audio mode flipping between normal and call while the voice plays, and the voice restarting after a pause | S3 | Owner's report, phone log of 2026-12-01 | Target Phase 10 (voice mode redesign) | — |
-| F21 | Reminder notification text | Consistent voseo | «Me acordé de ti. Cuando tengas un ratito…» and the other six texts used tuteo | S3 | [view](phase-1/reminder-02-notification-shade.png) | Fixed, with a test that rejects tuteo words in the shipped texts | `b9011e1` |
+| F21 | Reminder notification text | Consistent voseo | «Me acordé de ti. Cuando tengas un ratito…» and the other six texts used tuteo | S3 | [view](phase-1/reminder-02-notification-shade.png) | Fixed, with a test that rejects tuteo words in the shipped texts | `2b0022a` |
 
 ## Fixes in `298c86c` (local, 2026-12-01)
 
@@ -289,4 +289,4 @@ None of the exit criteria is open. What stays outside this phase:
 
 Commit hashes before `c832e18` are unchanged. Later ones were rewritten on 2026-12-02 to redact the mailbox address and codes from six screenshots, so the hashes in this document are the rewritten ones. The code is identical.
 
-Checks on `2cb1ec2` (the last code commit): `flutter analyze` no issues, `dart format` no changes, `flutter test` 453 passed. `api/` has no change since `ba56e19`, where typecheck, 581 of 581 tests and the build passed (reported by the owner, from a build into a temporary folder).
+Checks on `e57c203` (the last code commit): `flutter analyze` no issues, `dart format` no changes, `flutter test` 453 passed. `api/` has no change since `307a45b`, where typecheck, 581 of 581 tests and the build passed (reported by the owner, from a build into a temporary folder).
