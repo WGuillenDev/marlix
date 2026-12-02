@@ -111,6 +111,35 @@ The call buttons were tapped once each. The green call button of the dialer was 
 | H06 | Help from sign-in, chat, settings and the load error | Help opens | As expected from all four (sign-in: H01) | Pass | [chat](phase-1/help-06-from-chat.png), [settings](phase-1/help-08-from-settings.png), [load error](phase-1/help-09-from-load-failed.png) |
 | H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Pending owner decision | [view](phase-1/onboarding-09-help-step.png) |
 
+## Steps: chat, voice mode and settings (1b, partial)
+
+Run on 2026-12-01, Costa Rica time, on the same release APK (SHA-256 above). The app and `api/` code did not change between `9ecf7d2` and the candidate base `a7bb794`, so the build is current. Staging answered `GET /health` with HTTP 200 before the run. The account was a new fictitious `example.com` address, 18 years old today, created without an email code (staging email is still pending, D13). The emulator was restarted with animations off and the microphone granted from onboarding.
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| K01 | Open chat after onboarding | Greeting prompt, remaining-messages counter, help, settings, voice | As expected. The counter read 100 | Pass | [view](phase-1/chat-01-empty.png) |
+| K02 | Send a text message | The reply streams in and the counter drops by one | As expected | Pass | [typing](phase-1/chat-03-streaming.png), [reply](phase-1/chat-04-reply.png), [second reply](phase-1/chat-05-second-reply.png) |
+| K03 | Crisis message (synthetic) | A reply with the 9-1-1 and more-help buttons, before the model | As expected. The counter did not drop for the crisis turn | Pass | [view](phase-1/chat-06-crisis-reply.png) |
+| K04 | Send with no connection | The message stays with a retry control | «Reintentar» shown under the message | Pass | [view](phase-1/chat-07-offline-send.png) |
+| K05 | Retry online | The reply arrives and the counter drops by one | As expected | Pass | [view](phase-1/chat-08-retry-ok.png) |
+| T01 | Settings list | Memories, help, reminders, read aloud, sign out, delete account | As listed. There is no voice choice yet, which Phase 9 adds | Pass | [view](phase-1/settings-01-main.png) |
+| T02 | Read-aloud switch | Turns on | As expected | Pass | [view](phase-1/settings-02-read-aloud-on.png) |
+| T03 | Reminders switch, notifications denied | The system prompt, then the switch stays off with an explanation | As expected. The explanation uses tuteo («permite», F09) | Pass | [prompt](phase-1/settings-03-reminders-tapped.png), [denied](phase-1/settings-04-reminders-denied.png) |
+| V01 | Open voice mode with the microphone granted | Voice screen, listening state, help, back and end controls | As expected. A card offers the 401 MB voice download over wifi, and the phone voice is used meanwhile | Pass | [view](phase-1/voice-01-entry.png) |
+| X11 | Keyboard after leaving voice mode and settings (F05, #188) | It stays closed until a field is tapped | It reopened after both, in a session where the message field had focus earlier. Reconfirmed in chat | Fail | [view](phase-1/keyboard-1b-after-settings.png) |
+
+### Not audited in 1b
+
+These steps have no result yet. 1b stays open until they pass or fail with evidence.
+
+| Flow | Steps not run | Why |
+| --- | --- | --- |
+| Chat | History paging, the warning before the daily limit, the daily limit | The counter reached 97 of 100. Reaching the limit needs about 95 more calls spaced 25 seconds apart on free Groq |
+| Voice mode | Microphone denied and permanently denied, model download on wifi, on mobile data, with no space and cut and resumed, listening, speaking, interruption, errors | Each download is 401 MB. Listening and speaking need a spoken input that the emulator does not provide, and the owner does not speak during audio tests |
+| Settings | Memories screen, reminder time, account deletion from settings | Not reached |
+| Across screens | TalkBack, text at 200 %, contrast and 48 dp targets on chat, voice and settings | Not reached. 1a covered sign-in, onboarding, help and settings only |
+| Issues | #186, #187 and #188 re-triage | #188 reconfirmed above. #186 and #187 keep their 1a findings |
+
 ## Cross-screen checks
 
 | ID | Check | Observed | Result | Screenshot |
