@@ -1,6 +1,6 @@
-| `298c86c` proposes a help button on every step. Awaits the owner || `298c86c` || `298c86c` || `298c86c` || `298c86c` || `298c86c` || `298c86c` |# Phase 1 evidence: UX audit
+# Phase 1 evidence: UX audit
 
-Delivery 1a covers sign-up, access, recovery and help. The six-digit sign-up and recovery flows now pass with a real mailbox (see [E01 to E06](#steps-account-emails-with-a-real-mailbox-2026-12-01)). The [pending checks](#pending-checks) list what is still missing for the phase.
+Delivery 1a covers sign-up, access, recovery and help. The six-digit sign-up and recovery flows now pass with a real mailbox (see [E01 to E06](#steps-account-emails-with-a-real-mailbox-2026-12-01)). The [pending checks](#pending-checks) list what stays outside the phase.
 
 ## Candidate and environment
 
@@ -13,7 +13,7 @@ Run on 2026-11-27, Costa Rica time.
 | Backend | Staging, which changed during the audit. See [backend versions](#backend-versions) |
 | Device | `Pixel_8` emulator, Android 16, 1080 x 2400 at 420 dpi, TalkBack 16.0 |
 | Data | Fictitious `example.com` addresses. Existing app data on the emulator was cleared before the install |
-| Staging email | Pending ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)), so no step below received or used a real code |
+| Staging email | Pending ([D13](../plans/execution-plan.md#9-decisions-that-need-the-owner)) for this first run, so the steps in this table received or used no real code. The [real-mailbox steps](#steps-account-emails-with-a-real-mailbox-2026-12-01) came later |
 
 ## Backend versions
 
@@ -70,7 +70,7 @@ Screenshots are in [`phase-1/`](phase-1/).
 | A30 | Delete the account offline (on `9ecf7d2`) | Connection error, account kept | As expected | Pass | [view](phase-1/delete-08-offline.png) |
 | A31 | Retry online | Account deleted, notice shown, sign-in refused for all three fictitious accounts | As expected. The session notice did not show again | Pass | [view](phase-1/delete-09-after-offline-retry.png) |
 
-## Steps: session rejected by the backend ([#186](https://github.com/WGuillenDev/marlix/issues/186))
+## Steps: session rejected by the backend ([#186](https://github.com/wirobi/marlix/issues/186))
 
 Two backend versions took part. The sign-in that created the session ran at 20:44 on `a379210`. The check ran at 21:48 on `9ecf7d2`. To make the app keep using its token past expiry, the emulator clock was set two hours back after the sign-in, and the app stayed closed until the token was more than one hour old. `GET /health` answered HTTP 200 at 21:48:37, right before the app was opened. That the backend answered 401 is inferred: the app shows this notice only after that answer.
 
@@ -109,11 +109,11 @@ The call buttons were tapped once each. The green call button of the dialer was 
 | H04 | Aquí Estoy button | Dialer opens with 800-273-7869, no call | As expected, call state idle | Pass | [view](phase-1/help-04-dialer-aqui-estoy.png) |
 | H05 | Restart offline | Both lines from the cache | As expected | Pass | [view](phase-1/help-05-offline-cached.png) |
 | H06 | Help from sign-in, chat, settings and the load error | Help opens | As expected from all four (sign-in: H01) | Pass | [chat](phase-1/help-06-from-chat.png), [settings](phase-1/help-08-from-settings.png), [load error](phase-1/help-09-from-load-failed.png) |
-| H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Pending owner decision | [view](phase-1/onboarding-09-help-step.png) |
+| H07 | Help during onboarding | Help can be reached | No help control on any of the four steps (F04) | Fixed after the owner approved it (F04) | [view](phase-1/onboarding-09-help-step.png) |
 
 ## Steps: chat, voice mode and settings (1b, partial)
 
-Run on 2026-12-01, Costa Rica time, on the same release APK (SHA-256 above). The app and `api/` code did not change between `9ecf7d2` and the candidate base `a7bb794`, so the build is current. Staging answered `GET /health` with HTTP 200 before the run. The account was a new fictitious `example.com` address, 18 years old today, created without an email code (staging email is still pending, D13). The emulator was restarted with animations off and the microphone granted from onboarding.
+Run on 2026-12-01, Costa Rica time, on the same release APK (SHA-256 above). The app and `api/` code were unchanged from the audited build, so the build is current. Staging answered `GET /health` with HTTP 200 before the run. The account was a new fictitious `example.com` address, 18 years old today, created without an email code (staging email is still pending, D13). The emulator was restarted with animations off and the microphone granted from onboarding.
 
 | ID | Step | Expected | Observed | Result | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -128,9 +128,9 @@ Run on 2026-12-01, Costa Rica time, on the same release APK (SHA-256 above). The
 | V01 | Open voice mode with the microphone granted | Voice screen, listening state, help, back and end controls | As expected. A card offers the 401 MB voice download over wifi, and the phone voice is used meanwhile | Pass | [view](phase-1/voice-01-entry.png) |
 | X11 | Keyboard after leaving voice mode and settings (F05, #188) | It stays closed until a field is tapped | It reopened after both, in a session where the message field had focus earlier. Reconfirmed in chat | Fail | [view](phase-1/keyboard-1b-after-settings.png) |
 
-### Not audited in 1b
+### Not audited in the first 1b run
 
-These steps have no result yet. 1b stays open until they pass or fail with evidence. The mobile data steps have only the screenshots [warning](phase-1/voice-07-mobile-data-warning.png) and [downloading](phase-1/voice-08-mobile-data-downloading.png) from an earlier run that was not written up, so they stay unverified here.
+These steps had no result in this run. Later sections ([re-run](#re-run-on-the-fixed-build-2026-12-01) and [final run](#final-run-emulator-and-galaxy-s24-2026-12-01)) cover them. The mobile data steps have only the screenshots [warning](phase-1/voice-07-mobile-data-warning.png) and [downloading](phase-1/voice-08-mobile-data-downloading.png) from an earlier run that was not written up, so they stay unverified here.
 
 | Flow | Steps not run | Why |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ These steps have no result yet. 1b stays open until they pass or fail with evide
 
 ## Steps: account emails with a real mailbox (2026-12-01)
 
-Release APK from `c832e18` on `Pixel_8` against staging with the Gmail sender and the six-digit templates installed. The mailbox is the maintainer's. The maintainer read each code from the mailbox and gave it to the audit, which typed it in the app. The address, codes and passwords are not recorded here.
+Release APK from `c832e18` on `Pixel_8` against staging with the Gmail sender and the six-digit templates installed. The mailbox is the maintainer's. The maintainer read each code from the mailbox and gave it to the audit, which typed it in the app. The address, codes and passwords are not written in this document, and the code and address are covered in the screenshots.
 
 | ID | Step | Expected | Observed | Result | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ Release APK built from `c832e18` with `flutter build apk --release --dart-define
 | V05 | Leave voice mode and come back | The download keeps going, listening starts | As expected | Pass | Accessibility tree only |
 | X11 | Keyboard after settings, help and voice (chat) | It stays closed | Closed after each | Pass | [view](phase-1/keyboard-1d-chat-after-settings.png) |
 | X12 | Keyboard after the code screen (sign-up with a registered address) | It stays closed | Closed after going back with the keyboard open | Pass | [view](phase-1/keyboard-1d-after-code-screen.png) |
-| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed and re-captured on `ac8209e` at 200 %, where the button has room around its label | Pass | [settings](phase-1/scale200-settings-top-rerun.png), [dialog before](phase-1/scale200-delete-confirm-rerun.png), [dialog after](phase-1/scale200-delete-confirm-final.png), [chat](phase-1/scale200-chat-rerun.png) |
+| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed and re-captured on `b9011e1` at 200 %, where the button has room around its label | Pass | [settings](phase-1/scale200-settings-top-rerun.png), [dialog before](phase-1/scale200-delete-confirm-rerun.png), [dialog after](phase-1/scale200-delete-confirm-final.png), [chat](phase-1/scale200-chat-rerun.png) |
 | X14 | Text at 200 %: voice mode | Reply readable, labels whole | Failed on `298c86c` (F17, F18), passes on `c832e18` | Pass after fix | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) |
 | X15 | Contrast | 4.5:1 text, 3:1 input border | Computed from the new colors: secondary text 6.05 on cream, 4.84 on the tab track, input border 3.44 on cream | Pass | Computed |
 
@@ -185,7 +185,7 @@ TalkBack was enabled on the emulator, but its speech was not captured on this ru
 
 ## Final run: emulator and Galaxy S24 (2026-12-01)
 
-Release APK built from `ac8209e` on `Pixel_8` against staging, then rebuilt from `f5231b2` for the S24 (SM_S928B). Counters and history on the audit account were prepared in the staging database: 60 synthetic messages (`Mensaje sintético de prueba 1` to `60`) and the daily counter set to 88, later 99. Only the last three sends were real model calls. Those SQL steps replace about 98 real calls on shared free quota and are the only way the limit was reached.
+Release APK built from `b9011e1` on `Pixel_8` against staging, then rebuilt from `ba56e19` for the S24 (SM_S928B). Counters and history on the audit account were prepared in the staging database: 60 synthetic messages (`Mensaje sintético de prueba 1` to `60`) and the daily counter set to 88, later 99. Only the last three sends were real model calls. Those SQL steps replace about 98 real calls on shared free quota and are the only way the limit was reached.
 
 | ID | Step | Expected | Observed | Result | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -229,31 +229,31 @@ TalkBack, the S24 and the emulator were returned to their normal settings after 
 
 ## Findings
 
-Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes). The fix commit `298c86c` is local and unpushed. It was checked with unit and widget tests only. The emulator re-run of the audited steps has not been done, so no fix is verified on the device yet.
+Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-audit-and-bug-fixes). The fix commits are local and unpushed. The audited steps were re-run on the emulator after the fixes (see the [re-run](#re-run-on-the-fixed-build-2026-12-01) and the [final run](#final-run-emulator-and-galaxy-s24-2026-12-01)). Findings that stay open name their target phase.
 
 | ID | Flow and step | Expected | Observed | Severity | Screenshot | Next action | Fix commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 | Sign-in and sign-up, password (X03) | TalkBack reaches the field and the show-password button separately | One node, read as "Button, Contraseña, Mostrar contraseña". Double tap focuses the field, so typing works. The toggle has no focus of its own | S2 | [view](phase-1/talkback-sign-in-password-eye.png) | 1c | — |
-| F02 | Consent checkbox (X04) | The checkbox is read with its label | "not checked, Check box". The label is a separate node whose focus area covers most of the screen | S2 | [view](phase-1/talkback-consent-consent-label.png) | 1c | — |
-| F03 | Reminder and read-aloud switches (X04) | The switch is read with its name | "off, Switch" in settings. The onboarding reminder switch has no name in the accessibility tree | S2 | [view](phase-1/talkback-settings-switch.png) | 1c for onboarding, 1d for settings | — |
-| F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers help access during onboarding | Pending owner decision (the audit proposed S2) | [view](phase-1/onboarding-09-help-step.png) | The owner decides on help access during onboarding | — |
-| F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/WGuillenDev/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Fixed in chat, settings and the code screen | — |
+| F01 | Sign-in and sign-up, password (X03) | TalkBack reaches the field and the show-password button separately | One node, read as "Button, Contraseña, Mostrar contraseña". Double tap focuses the field, so typing works. The toggle has no focus of its own | S2 | [view](phase-1/talkback-sign-in-password-eye.png) | Fixed | `298c86c` |
+| F02 | Consent checkbox (X04) | The checkbox is read with its label | "not checked, Check box". The label is a separate node whose focus area covers most of the screen | S2 | [view](phase-1/talkback-consent-consent-label.png) | Fixed | `298c86c` |
+| F03 | Reminder and read-aloud switches (X04) | The switch is read with its name | "off, Switch" in settings. The onboarding reminder switch has no name in the accessibility tree | S2 | [view](phase-1/talkback-settings-switch.png) | Fixed | `298c86c` |
+| F04 | Onboarding, steps 1 to 4 (H07) | Help and 9-1-1 can be reached | No help control. The lifebuoy on step 4 is an illustration. Workaround: decline consent and open help from sign-in, or finish onboarding. No written requirement covers help access during onboarding | Pending owner decision (the audit proposed S2) | [view](phase-1/onboarding-09-help-step.png) | Fixed after the owner approved it | `298c86c` |
+| F05 | Chat and settings; code screen and sign-up. [#188](https://github.com/wirobi/marlix/issues/188) | The keyboard stays closed until a field is tapped | It reopens on return after a field had focus | S2 | [view](phase-1/keyboard-after-settings.png) | Fixed in chat, settings and the code screen | `298c86c`, `c832e18` |
 | F06 | Session end (A23) | The person is told the session ended | Silent return to sign-in when the refresh fails | S3 | [view](phase-1/access-08-expired-and-revoked.png) | Re-triaged: target Phase 7 (the session notice needs the navigation redesign) | — |
-| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/WGuillenDev/marlix/issues/186) | The notice is cleared when the person moves to sign-up | Reproduced in the interface: it stays. Signing in clears it, so it does not block sign-up or sign-in. The HTTP 401 that raised the notice is inferred | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fix with F08, or schedule | `c832e18` |
-| F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Triage with #186 | `c832e18` |
-| F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/WGuillenDev/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fix or schedule | — |
-| F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fix or schedule | — |
-| F11 | Sign-in, sign-up, help (X09) | 4.5:1 for text, 3:1 for control borders | Secondary text on cream 4.49. Unselected mode tab 3.60. Field border 1.25 on cream | S3 | [view](phase-1/access-01-sign-in.png) | Fix or schedule | `c832e18` |
-| F12 | Delete dialog at 200 % (X08) | Label inside the button with padding | Two lines touch the button edges | S3 | [view](phase-1/scale200-delete-confirm.png) | Fix or schedule | `c832e18` |
-| F13 | Sign-in tabs and Aquí Estoy button at 200 % | Comfortable padding | «Crear cuenta» and the call label touch their edges | S4 | [view](phase-1/scale200-sign-in-bottom.png) | Fix or schedule | `c832e18` |
-| F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fix or schedule | `c832e18` |
+| F07 | Sign-up after a rejected session (S03). [#186](https://github.com/wirobi/marlix/issues/186) | The notice is cleared when the person moves to sign-up | Reproduced in the interface: it stays. Signing in clears it, so it does not block sign-up or sign-in. The HTTP 401 that raised the notice is inferred | S3 | [view](phase-1/session-02-notice-on-sign-up.png) | Fixed | `c832e18` |
+| F08 | Sign-up after deletion (A29) | The deletion notice goes away | It stays above the sign-up form | S3 | [view](phase-1/delete-06-notice-on-sign-up.png) | Fixed | `c832e18` |
+| F09 | Sign-in, onboarding, help, settings. [#187](https://github.com/wirobi/marlix/issues/187) | Consistent voseo | Tuteo remains: «quieras», «cuentes», «Puedes», «contigo», «Toca», «dices», «elijas», «abras», «permite», «Revisa… inténtalo», «necesitas», «tengas», «ti», «Escribe» | S3 | [view](phase-1/onboarding-10-finish-offline.png) | Fixed | `298c86c` |
+| F10 | Screens with a back button | Spanish accessibility labels | "Back" on the back button and "Dismiss" on dialog backdrops | S3 | [view](phase-1/talkback-help-back.png) | Fixed | `298c86c` |
+| F11 | Sign-in, sign-up, help (X09) | 4.5:1 for text, 3:1 for control borders | Secondary text on cream 4.49. Unselected mode tab 3.60. Field border 1.25 on cream | S3 | [view](phase-1/access-01-sign-in.png) | Fixed | `c832e18` |
+| F12 | Delete dialog at 200 % (X08) | Label inside the button with padding | Two lines touch the button edges | S3 | [view](phase-1/scale200-delete-confirm.png) | Fixed | `c832e18` |
+| F13 | Sign-in tabs and Aquí Estoy button at 200 % | Comfortable padding | «Crear cuenta» and the call label touch their edges | S4 | [view](phase-1/scale200-sign-in-bottom.png) | Fixed | `c832e18` |
+| F14 | Recovery code screen (R04) | Copy about recovery | It also says an existing account can go back to recover its password | S4 | [view](phase-1/recovery-04-code-screen.png) | Fixed | `c832e18` |
 | F15 | Sign-up at normal text size | Help visible without scrolling, as on sign-in | The help link is below the screen | S4 | [view](phase-1/signup-01-form.png) | Target Phase 7 (sign-up layout) | — |
 | F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Target Phase 7 (reconfirm on the redesigned help screen) | — |
 | F17 | Voice mode at 200 % text | The reply text stays readable | The reply was hidden behind the controls and the screen could not scroll | S2 | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) | Fixed | `c832e18` |
 | F18 | Voice mode at 200 % text | «Terminar» stays whole | Broke into «Termin» and «ar» | S3 | [before](phase-1/scale200-voice-rerun.png) | Fixed | `c832e18` |
-| F19 | Voice mode on the S24, interrupting a reply | The phrase heard is what the person said | The recognizer heard marlix's own voice and sent «Nuestra y momentos trae.» as the person's message, which spends one of the day's messages | S2 | Owner's report and chat view | Fixed. A phrase of three or more words counts as echo when 70 % of its words are in the reply, with a regression test | `f5231b2` |
+| F19 | Voice mode on the S24, interrupting a reply | The phrase heard is what the person said | The recognizer heard marlix's own voice and sent «Nuestra y momentos trae.» as the person's message, which spends one of the day's messages | S2 | Owner's report and chat view | Fixed. A phrase of three or more words counts as echo when 70 % of its words are in the reply. A bare stop word («pará», «para») is always the person, even when the reply contains it. Regression tests for both | `ba56e19`, `2cb1ec2` |
 | F20 | Voice mode on the S24, saying «pará» over a reply | The reply stops at once and listening resumes | The reply sometimes lasts a moment, then a short silence follows. The log shows the audio mode flipping between normal and call while the voice plays, and the voice restarting after a pause | S3 | Owner's report, phone log of 2026-12-01 | Target Phase 10 (voice mode redesign) | — |
-| F21 | Reminder notification text | Consistent voseo | «Me acordé de ti. Cuando tengas un ratito…» and the other six texts used tuteo | S3 | [view](phase-1/reminder-02-notification-shade.png) | Fixed, with a test that rejects tuteo words in the shipped texts | `ac8209e` |
+| F21 | Reminder notification text | Consistent voseo | «Me acordé de ti. Cuando tengas un ratito…» and the other six texts used tuteo | S3 | [view](phase-1/reminder-02-notification-shade.png) | Fixed, with a test that rejects tuteo words in the shipped texts | `b9011e1` |
 
 ## Fixes in `298c86c` (local, 2026-12-01)
 
@@ -282,7 +282,11 @@ None of the exit criteria is open. What stays outside this phase:
 | F06, F15, F16 (S3, S4) | Phase 7 |
 | F20 (S3) | Phase 10 |
 | TalkBack speech for F01 and F02 was not captured. The accessibility tree covers them and the owner's S24 pass was general (see X16 and X17) | Listen to both on the redesigned screens in Phase 7 |
+| A23, A29 and S03 stay «Fail» on the audited build. The fixes for F07 and F08 (`c832e18`) are covered by widget tests, not by a device re-run | Re-run on the redesigned screens in Phase 7 |
+| Rows with no screenshot: A09 (script), S01, V05, X01, X15 (computed or tree), M01, M02, X16 (owner's report on the S24) | Not an exit criterion. Each row names its source |
 | Issues #186, #187, #188 | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
 | The expired-code case and the delivery time of each email were not measured | Not an exit criterion |
 
-Checks on the final commit: `flutter analyze` no issues, `dart format` no changes, `flutter test` 452 passed. `api/` has no change since `f5231b2`, where typecheck, 581 of 581 tests and the build passed (reported by the owner, from a build into a temporary folder).
+Commit hashes before `c832e18` are unchanged. Later ones were rewritten on 2026-12-02 to redact the mailbox address and codes from six screenshots, so the hashes in this document are the rewritten ones. The code is identical.
+
+Checks on `2cb1ec2` (the last code commit): `flutter analyze` no issues, `dart format` no changes, `flutter test` 453 passed. `api/` has no change since `ba56e19`, where typecheck, 581 of 581 tests and the build passed (reported by the owner, from a build into a temporary folder).
