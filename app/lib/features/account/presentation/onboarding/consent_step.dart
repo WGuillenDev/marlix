@@ -20,9 +20,9 @@ class ConsentStep extends StatelessWidget {
   // Keep this notice in sync with docs/design/memory.md and MESSAGE_RETENTION_DAYS.
   static const _data = [
     'Guardo tus mensajes 90 días para seguir la conversación.',
-    'Guardo datos clave que me cuentes para conocerte. Puedes verlos, editarlos y borrarlos.',
+    'Guardo datos clave que me contés para conocerte. Podés verlos, editarlos y borrarlos.',
     'Nunca guardo cédula, tarjetas ni diagnósticos.',
-    'Puedes eliminar tu cuenta y todo se borra.',
+    'Podés eliminar tu cuenta y todo se borra.',
   ];
 
   @override
@@ -30,23 +30,25 @@ class ConsentStep extends StatelessWidget {
     return OnboardingStep(
       actions: [
         // Pin consent next to the button to keep both visible.
-        InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => onChanged(!accepted),
-          child: Row(
-            children: [
-              Checkbox(
-                value: accepted,
-                onChanged: (value) => onChanged(value ?? false),
-                activeColor: AppColors.tanDark,
-              ),
-              const Expanded(
-                child: Text(
-                  'Entiendo y acepto cómo marlix usa mis datos.',
-                  style: AppText.bodyStrong,
+        MergeSemantics(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onChanged(!accepted),
+            child: Row(
+              children: [
+                Checkbox(
+                  value: accepted,
+                  onChanged: (value) => onChanged(value ?? false),
+                  activeColor: AppColors.tanDark,
                 ),
-              ),
-            ],
+                const Expanded(
+                  child: Text(
+                    'Entiendo y acepto cómo marlix usa mis datos.',
+                    style: AppText.bodyStrong,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),

@@ -73,6 +73,7 @@ class _ConfirmDialog extends StatelessWidget {
             backgroundColor: AppColors.crisis,
             textStyle: AppText.button,
             minimumSize: const Size.fromHeight(52),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: const StadiumBorder(),
           ),
           child: const Text('Eliminar para siempre'),

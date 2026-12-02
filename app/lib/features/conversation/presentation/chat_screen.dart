@@ -91,16 +91,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     }
   }
 
+  // A route that closes hands focus back to the field, which reopens the keyboard (#188).
+  void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
   void _openHelp() {
+    _dismissKeyboard();
     unawaited(ref.read(replyReaderProvider.notifier).stop());
     Navigator.of(context).push(HelpScreen.route());
   }
 
   void _openVoiceMode() {
+    _dismissKeyboard();
     Navigator.of(context).push(VoiceModeScreen.route());
   }
 
   void _openSettings() {
+    _dismissKeyboard();
     unawaited(ref.read(replyReaderProvider.notifier).stop());
     Navigator.of(context).push(SettingsScreen.route());
   }

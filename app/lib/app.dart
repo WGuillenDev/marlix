@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'features/account/presentation/auth_screen.dart';
 import 'features/account/presentation/profile_gate.dart';
@@ -63,6 +64,9 @@ class _MarlixAppState extends ConsumerState<MarlixApp> with WidgetsBindingObserv
       title: 'marlix',
       theme: AppTheme.light(),
       debugShowCheckedModeBanner: false,
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: signedIn ? const ProfileGate() : const AuthScreen(),
     );
   }

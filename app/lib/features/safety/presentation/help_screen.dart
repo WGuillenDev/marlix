@@ -101,7 +101,7 @@ class _EmergencyCard extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                '¿Estás en peligro o necesitas ayuda ya?',
+                '¿Estás en peligro o necesitás ayuda ya?',
                 style: AppText.heading.copyWith(fontSize: 20, height: 28 / 20),
               ),
             ),

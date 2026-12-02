@@ -26,7 +26,7 @@ class HelpStep extends ConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+              'No se pudo guardar. Revisá tu conexión e intentalo de nuevo.',
               style: AppText.bodyStrong.copyWith(color: AppColors.crisis),
               textAlign: TextAlign.center,
             ),
@@ -61,7 +61,7 @@ class HelpStep extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Toca el salvavidas en cualquier momento, en el chat o en modo voz. Ahí verás el '
+          'Tocá el salvavidas en cualquier momento, en el chat o en modo voz. Ahí verás el '
           '9-1-1 y otros números de apoyo en Costa Rica.',
           style: AppText.body,
         ),

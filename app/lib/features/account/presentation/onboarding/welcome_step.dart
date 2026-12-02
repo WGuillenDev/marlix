@@ -35,7 +35,7 @@ class WelcomeStep extends ConsumerWidget {
         const Text('¡Hola! Soy marlix', style: AppText.display, textAlign: TextAlign.center),
         const SizedBox(height: 12),
         const Text(
-          'Estoy aquí para conversar contigo y acompañarte en tu día, por texto o por voz. '
+          'Estoy aquí para conversar con vos y acompañarte en tu día, por texto o por voz. '
           'Me inspiré en Marley, una perrita muy querida.',
           style: AppText.body,
           textAlign: TextAlign.center,

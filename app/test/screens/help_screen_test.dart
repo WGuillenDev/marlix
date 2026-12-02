@@ -20,7 +20,8 @@ void main() {
     expect(find.byType(HelpScreen), findsOneWidget);
     expect(find.text('Ayuda'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(find.byType(HelpScreen), findsNothing);
   });
@@ -31,7 +32,7 @@ void main() {
     await openChat(tester, size: const Size(360, 1400));
     await openHelp(tester);
 
-    expect(find.text('¿Estás en peligro o necesitas ayuda ya?'), findsOneWidget);
+    expect(find.text('¿Estás en peligro o necesitás ayuda ya?'), findsOneWidget);
     expect(
       find.text(
         'Servicio: Atención inmediata ante emergencias o situaciones de riesgo',

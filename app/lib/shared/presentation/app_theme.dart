@@ -8,7 +8,9 @@ abstract final class AppColors {
   static const cream = Color(0xFFFFF8EE);
   static const white = Color(0xFFFFFFFF);
   static const line = Color(0xFFEADFCF);
-  static const textSecondary = Color(0xFF7A7268);
+  // 3:1 against the cream background, for the border of an input.
+  static const fieldBorder = Color(0xFF8F8576);
+  static const textSecondary = Color(0xFF665E54);
   static const listening = Color(0xFF6FA8DC);
   static const success = Color(0xFF5BAA7A);
   // Reserved for 9-1-1, crisis and irreversible actions.
