@@ -8,7 +8,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 | --- | --- | --- |
 | [0. Plan consolidation](#phase-0-plan-consolidation) | `[x]` Complete | Plan and documentation in `a379210` through `47aa03f` |
 | [A0. Architecture move](#phase-a0-architecture-move) | `[x]` Complete. Staging validation of `9ecf7d2` ran after its production deploy | [A0 evidence](../qa/phase-a0-evidence.md) |
-| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[x]` Complete on 2026-12-01, locally and not pushed. 1a to 1d are done: every audited step has a result and a screenshot, no S1 or S2 is open, and F06, F15 and F16 (Phase 7) and F20 (Phase 10) are listed with their target. F01 and F02 were listened to with TalkBack on the S24 and read correctly. Fixes F01–F05, F07–F14, F17–F19 and F21 are in local commits through `307a45b`. Issues #187 and #188 close and #186 is re-triaged to Phase 7 when the PR merges | [Phase 1 evidence](../qa/phase-1-evidence.md) |
+| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[x]` Complete on 2026-12-01, merged in #244. 1a to 1d are done: every audited step has a result and a screenshot, no S1 or S2 is open, and F06, F15 and F16 (Phase 7) and F20 (Phase 10) are listed with their target. F01 and F02 were listened to with TalkBack on the S24 and read correctly. Fixes F01–F05, F07–F14, F17–F19 and F21 are in local commits through `307a45b`. Issues #187 and #188 close and #186 is re-triaged to Phase 7 when the PR merges | [Phase 1 evidence](../qa/phase-1-evidence.md) |
 | [2. DeepSeek evaluation](#phase-2-deepseek-evaluation) | `[ ]` Pending | — |
 | [3. Android voice spike](#phase-3-android-voice-spike) | `[ ]` Pending | — |
 | [4. Reusable mascot spike](#phase-4-reusable-mascot-spike) | `[ ]` Pending | — |
@@ -29,7 +29,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 
 ### Where to resume
 
-1. **Phase 1 is complete, locally.** The [Phase 1 evidence](../qa/phase-1-evidence.md#findings) holds the audit, the fixes and the final run. The branch `release/next-release` is rebased on `main` and not pushed. The owner reviews the pull request and approves the push of the exact commit. The merge closes #187 and #188 and re-triages #186 to Phase 7. Next: the owner opens the next phase with «Iniciá la fase X».
+1. **Phase 1 is complete and merged.** It landed on `main` in #244 (`2caf487`). The [Phase 1 evidence](../qa/phase-1-evidence.md#findings) holds the audit, the fixes and the final run. #187 and #188 are closed and #186 is re-triaged to Phase 7. Next: the owner opens the next phase with «Iniciá la fase X». Phase 2 needs the DeepSeek key and the approval of the first prepaid top-up ([D1](#9-decisions-that-need-the-owner)) before the live run. The local harness (2a) can start without them.
 
 ## 1. Verified initial state
 
