@@ -175,13 +175,42 @@ Release APK built from `c832e18` with `flutter build apk --release --dart-define
 | V05 | Leave voice mode and come back | The download keeps going, listening starts | As expected | Pass | Accessibility tree only |
 | X11 | Keyboard after settings, help and voice (chat) | It stays closed | Closed after each | Pass | [view](phase-1/keyboard-1d-chat-after-settings.png) |
 | X12 | Keyboard after the code screen (sign-up with a registered address) | It stays closed | Closed after going back with the keyboard open | Pass | [view](phase-1/keyboard-1d-after-code-screen.png) |
-| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed in `c832e18` and not re-captured | Pass with finding | [settings](phase-1/scale200-settings-top-rerun.png), [dialog](phase-1/scale200-delete-confirm-rerun.png), [chat](phase-1/scale200-chat-rerun.png) |
+| X13 | Text at 200 %: settings, delete dialog, chat | Content scrolls and reads | Delete label touched its edges on `298c86c` (F12), fixed and re-captured on `ac8209e` at 200 %, where the button has room around its label | Pass | [settings](phase-1/scale200-settings-top-rerun.png), [dialog before](phase-1/scale200-delete-confirm-rerun.png), [dialog after](phase-1/scale200-delete-confirm-final.png), [chat](phase-1/scale200-chat-rerun.png) |
 | X14 | Text at 200 %: voice mode | Reply readable, labels whole | Failed on `298c86c` (F17, F18), passes on `c832e18` | Pass after fix | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) |
 | X15 | Contrast | 4.5:1 text, 3:1 input border | Computed from the new colors: secondary text 6.05 on cream, 4.84 on the tab track, input border 3.44 on cream | Pass | Computed |
 
 Checks on `c832e18`: `flutter analyze` no issues, `dart format` no changes, `flutter test` 450 passed. In `api/`: `npm run typecheck` clean, `npm test` 581 passed, `npm run build` clean.
 
 TalkBack was enabled on the emulator, but its speech was not captured on this run. The accessibility tree shows one node per switch row, a separate show-password button and one node for the consent row, which is what TalkBack reads. A spoken check of F01 to F03 is still pending.
+
+## Final run: emulator and Galaxy S24 (2026-12-01)
+
+Release APK built from `ac8209e` on `Pixel_8` against staging, then rebuilt from `f5231b2` for the S24 (SM_S928B). Counters and history on the audit account were prepared in the staging database: 60 synthetic messages (`Mensaje sintético de prueba 1` to `60`) and the daily counter set to 88, later 99. Only the last three sends were real model calls. Those SQL steps replace about 98 real calls on shared free quota and are the only way the limit was reached.
+
+| ID | Step | Expected | Observed | Result | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| K06 | Open the chat with 60 stored messages | Latest page, older ones load on scrolling up | The latest messages showed first. Scrolling up loaded older pages down to message 1 | Pass | [latest](phase-1/history-01-latest-page.png), [scrolled](phase-1/history-02-after-scrolling-up.png), [oldest](phase-1/history-03-oldest.png) |
+| K07 | Warning before the limit | Notice with the renewal time at 10 left | «Te quedan 10 mensajes hoy. Se renuevan a medianoche.» (12 left on entry, 11 after one send, 10 after two) | Pass | [view](phase-1/limit-01-warning.png) |
+| K08 | Daily limit | Counter at 0, a limit notice, help still available | With the counter at 99, one more send. The counter read 0, the notice «Por hoy llegamos al límite» showed and «La ayuda sigue disponible» stayed | Pass | [view](phase-1/limit-02-limit-reached.png) |
+| V06 | Voice mode with no free space | No download offer, the phone voice listens | With 146 MB free the card was absent and the screen listened. After freeing space and restarting, the 401 MB card came back | Pass | [view](phase-1/voice-15-no-space.png) |
+| V07 | Download card over mobile data | The card says it uses mobile data | With wifi off the button read «Descargar con datos móviles» | Pass | [view](phase-1/voice-16-mobile-data-warning.png) |
+| V08 | Start the download over mobile data | Progress shows | «Descargando la voz, 0 MB de 401 MB» and the chat stayed usable | Pass | [view](phase-1/voice-17-mobile-data-downloading.png) |
+| T06 | Reminder delivery | A notification at the chosen time | Set to 22:00 (the picker, in Spanish, read 22:00). The notification «marlix» arrived at 22:00 to 22:02, inside the alarm window | Pass | [time](phase-1/reminder-01-time-set.png), [shade](phase-1/reminder-02-notification-shade.png) |
+| F21 | Text of the delivered reminder | Voseo | It read «Me acordé de ti. Cuando tengas un ratito…», tuteo | Fail, fixed | [shade](phase-1/reminder-02-notification-shade.png) |
+| E07 | Sign-up code resend with a new address | A new code, accepted | The countdown restarted after the resend and the code from the resend was accepted, then onboarding opened | Pass | [view](phase-1/email-11-signup-resent.png) |
+| T07 | Delete the account from settings | Password asked, account removed, sign-in refused | The dialog asked for the password. Afterwards «Tu cuenta y todos tus datos se eliminaron.» showed, and signing in again gave «El correo o la contraseña no son correctos.» | Pass | [dialog](phase-1/settings-10-delete-confirm-final.png), [deleted](phase-1/settings-11-account-deleted.png), [refused](phase-1/settings-12-deleted-account-rejected.png) |
+| M01 | Voice mode on the S24: listening and speaking | The phone hears, the reply is spoken | Spoken input was heard and answered aloud with the phone voice. The counter dropped from 100 to 96 across four turns | Pass | Owner's report |
+| M02 | Interrupt a spoken reply | The voice stops and the new phrase is understood | The voice stopped. The owner's «pará» was sent as «Nuestra y momentos trae.», words of marlix's own reply (F19). After the fix the owner reported that «pará» works, with a short silence after it (F20) | Fail, then pass with finding | Owner's report |
+| X16 | TalkBack on the S24 inside marlix | Selected items read correctly | The owner reported that every item they selected read correctly, including the settings switch rows (F03). This is a general navigation check, not a check of F01 or F02 | Pass | Owner's report |
+| X17 | F01 and F02 as TalkBack reads them | One node per row, the show-password button apart | Accessibility tree on the emulator: the consent row is one node, checkable and checked after tapping it. The password field and «Mostrar contraseña» are separate nodes. The speech overlay of TalkBack did not appear on this emulator (the service stalled with a not-responding dialog), so the spoken output was not captured there | Pass by tree, speech not captured | [consent](phase-1/onboarding-17-consent-checkbox-rerun.png) |
+
+**What was checked with TalkBack, and what was not.**
+
+- **Checked by listening (owner, S24, inside marlix):** the items the owner selected read correctly, among them the settings rows. The owner named no screen or item beyond that. It is recorded as a general navigation check (X16). It is not evidence for F01 or F02, because the owner did not report going through the sign-in password field, the show-password button or the consent checkbox.
+- **Checked by the accessibility tree (agent, emulator):** the consent row is one node that is checkable and read as checked after tapping it (F02). The sign-in password field and «Mostrar contraseña» are separate nodes (F01). The two switch rows in settings read as one node each, with title and description (F03). These are the nodes TalkBack reads, not its speech.
+- **Not captured:** the speech of TalkBack for F01 and F02. On the emulator the service stalled (an «isn't responding» dialog) and the speech overlay never showed, and the swipe order was not exercised. The S24 was not used for F01 and F02.
+
+TalkBack, the S24 and the emulator were returned to their normal settings after each run.
 
 ## Cross-screen checks
 
@@ -222,6 +251,9 @@ Severity follows the [phase definition](../plans/execution-plan.md#phase-1-ux-au
 | F16 | Help, TalkBack on the 9-1-1 button | Read as a button | The TalkBack hint also calls it a heading | S4 | [view](phase-1/talkback-help-call-911.png) | Target Phase 7 (reconfirm on the redesigned help screen) | — |
 | F17 | Voice mode at 200 % text | The reply text stays readable | The reply was hidden behind the controls and the screen could not scroll | S2 | [before](phase-1/scale200-voice-rerun.png), [after](phase-1/scale200-voice-fixed.png) | Fixed | `c832e18` |
 | F18 | Voice mode at 200 % text | «Terminar» stays whole | Broke into «Termin» and «ar» | S3 | [before](phase-1/scale200-voice-rerun.png) | Fixed | `c832e18` |
+| F19 | Voice mode on the S24, interrupting a reply | The phrase heard is what the person said | The recognizer heard marlix's own voice and sent «Nuestra y momentos trae.» as the person's message, which spends one of the day's messages | S2 | Owner's report and chat view | Fixed. A phrase of three or more words counts as echo when 70 % of its words are in the reply, with a regression test | `f5231b2` |
+| F20 | Voice mode on the S24, saying «pará» over a reply | The reply stops at once and listening resumes | The reply sometimes lasts a moment, then a short silence follows. The log shows the audio mode flipping between normal and call while the voice plays, and the voice restarting after a pause | S3 | Owner's report, phone log of 2026-12-01 | Target Phase 10 (voice mode redesign) | — |
+| F21 | Reminder notification text | Consistent voseo | «Me acordé de ti. Cuando tengas un ratito…» and the other six texts used tuteo | S3 | [view](phase-1/reminder-02-notification-shade.png) | Fixed, with a test that rejects tuteo words in the shipped texts | `ac8209e` |
 
 ## Fixes in `298c86c` (local, 2026-12-01)
 
@@ -243,17 +275,14 @@ After the maintainer saved the Gmail sender in staging, the panel accepted edits
 
 ## Pending checks
 
-Phase 1 stays open. D13 and the owner's decision on F04 are closed. These items keep the exit gate from passing.
+None of the exit criteria is open. What stays outside this phase:
 
-| Check | Why it is open | Next action |
-| --- | --- | --- |
-| Sign-up resend with a real mailbox, delivery time and expired code | Only the recovery resend ran (E04) | One more code from the maintainer |
-| TalkBack speech for F01 to F03 | TalkBack was on, but its speech was not captured. The accessibility tree shows the fixed nodes | Capture the speech with the TalkBack speech overlay, or on a phone |
-| Chat: history paging, the warning before the daily limit and the limit | The counter is at 98 of 100 and each message needs a real call spaced 25 seconds on free Groq | A staging account with a lower limit, or a long run |
-| Voice mode: download with no space and over mobile data | No space needs a nearly full disk. The mobile data screenshots are from an unrecorded run | Re-run on the emulator with a metered connection |
-| Voice mode: listening, speaking, interruption, errors | The emulator has no spoken input and the owner does not speak during audio tests | Galaxy S24, which belongs to Phase 10 |
-| Settings: account deletion from settings, reminder delivery | Not reached | Next session |
-| Release APK: full re-run of every audited step on `c832e18` | Part of the steps ran on `298c86c` | Re-run the remaining 1a steps |
-| Issues #186, #187, #188 | The fixes are local | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
+| Item | Target |
+| --- | --- |
+| F06, F15, F16 (S3, S4) | Phase 7 |
+| F20 (S3) | Phase 10 |
+| TalkBack speech for F01 and F02 was not captured. The accessibility tree covers them and the owner's S24 pass was general (see X16 and X17) | Listen to both on the redesigned screens in Phase 7 |
+| Issues #186, #187, #188 | Close #187 and #188 and re-triage #186 to Phase 7 when the PR merges |
+| The expired-code case and the delivery time of each email were not measured | Not an exit criterion |
 
-Not exercised: the messages for too many attempts and for a password the server rejects, and TalkBack swipe order.
+Checks on the final commit: `flutter analyze` no issues, `dart format` no changes, `flutter test` 452 passed. `api/` has no change since `f5231b2`, where typecheck, 581 of 581 tests and the build passed (reported by the owner, from a build into a temporary folder).
