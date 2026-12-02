@@ -8,7 +8,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 | --- | --- | --- |
 | [0. Plan consolidation](#phase-0-plan-consolidation) | `[x]` Complete | Plan and documentation in `a379210` through `47aa03f` |
 | [A0. Architecture move](#phase-a0-architecture-move) | `[x]` Complete. Staging validation of `9ecf7d2` ran after its production deploy | [A0 evidence](../qa/phase-a0-evidence.md) |
-| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[ ]` 1a authorized. Real delivery awaits staging email. 1b–1d pending | — |
+| [1. UX audit and bug fixes](#phase-1-ux-audit-and-bug-fixes) | `[x]` Complete on 2026-12-01, locally and not pushed. 1a to 1d are done: every audited step has a result and a screenshot, no S1 or S2 is open, and F06, F15 and F16 (Phase 7) and F20 (Phase 10) are listed with their target. F01 and F02 were listened to with TalkBack on the S24 and read correctly. Fixes F01–F05, F07–F14, F17–F19 and F21 are in local commits through `307a45b`. Issues #187 and #188 close and #186 is re-triaged to Phase 7 when the PR merges | [Phase 1 evidence](../qa/phase-1-evidence.md) |
 | [2. DeepSeek evaluation](#phase-2-deepseek-evaluation) | `[ ]` Pending | — |
 | [3. Android voice spike](#phase-3-android-voice-spike) | `[ ]` Pending | — |
 | [4. Reusable mascot spike](#phase-4-reusable-mascot-spike) | `[ ]` Pending | — |
@@ -29,7 +29,7 @@ This plan is the source of truth for the v0.2 release scope, phase order, status
 
 ### Where to resume
 
-1. **Phase 1a.** The maintainer completes staging SMTP setup ([D13](#9-decisions-that-need-the-owner)). Configure the six-digit templates, then verify sign-up and password recovery. Record findings in `docs/qa/phase-1-evidence.md`. Phase 1a was authorized on 2026-11-25. Deliveries 1b through 1d await their own instruction.
+1. **Phase 1 is complete, locally.** The [Phase 1 evidence](../qa/phase-1-evidence.md#findings) holds the audit, the fixes and the final run. The branch `release/next-release` is rebased on `main` and not pushed. The owner reviews the pull request and approves the push of the exact commit. The merge closes #187 and #188 and re-triages #186 to Phase 7. Next: the owner opens the next phase with «Iniciá la fase X».
 
 ## 1. Verified initial state
 
@@ -411,5 +411,5 @@ These items were open on the retired board on 2026-11-22. They keep their v0.2 a
 | D10 | The v0.2 items listed in C7 | Phase 8 implements explicit memory saves and the greeting. Defer the other C7 items beyond v0.2 | None |
 | D11 | Who lands the architecture move (row A0) | Answered on 2026-11-25: verify it and commit it. Integration follows D12 | None |
 | D12 | How to verify and integrate changes under `api/` while a push to `main` deploys production | Answered on 2026-11-26 for A0: verify the candidate in staging first, then approve the push to `main` with its production deploy | None |
-| D13 | Dedicated Gmail SMTP for staging. **Pending setup** | The maintainer enters the app password in Supabase staging. Then configure the six-digit templates and run real delivery checks | Registration and recovery email delivery in Phase 1a |
+| D13 | Dedicated Gmail SMTP for staging. **Done 2026-12-01** | The maintainer entered the app password. The six-digit templates are installed and sign-up and recovery passed with a real mailbox | None |
 | D14 | Review three `ui-ux-pro-max` proposals in the owner's Chrome with WebMobileFirst | Owner picks one option or a combination. Record approval before implementing the Flutter redesign | Phase 7 |

@@ -47,7 +47,7 @@ class VoiceModelCard extends ConsumerWidget {
         title: 'Descargando la voz',
         message:
             '${megabytes(progress.receivedBytes)} de ${megabytes(progress.totalBytes)}. '
-            'Puedes seguir conversando: marlix habla con la voz del teléfono.',
+            'Podés seguir conversando: marlix habla con la voz del teléfono.',
         progress: progress.fraction,
       ),
       VoiceUnavailable() => const _Card(

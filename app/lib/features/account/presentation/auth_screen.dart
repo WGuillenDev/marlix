@@ -50,6 +50,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _mode = mode;
       _emailError = _passwordError = _birthDateError = _formError = null;
     });
+    // A notice about the last session or account is not about the new one (#186).
+    ref.read(sessionEndedProvider.notifier).set(false);
+    ref.read(accountDeletedProvider.notifier).set(false);
+  }
+
+  Future<void> _openCodeScreen(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    // The closed route hands focus back to the field, which reopens the keyboard (#188).
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => FocusManager.instance.primaryFocus?.unfocus(),
+    );
   }
 
   Future<void> _submit() async {
@@ -75,9 +86,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         }
         if (mounted && auth.userId == null) {
           _password.clear();
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => EmailCodeScreen(email: _email.text.trim())),
-          );
+          await _openCodeScreen(EmailCodeScreen(email: _email.text.trim()));
         }
       } else {
         await auth.signIn(email: _email.text, password: _password.text);
@@ -232,11 +241,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       TextButton(
                         onPressed: _busy
                             ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      EmailCodeScreen(email: _email.text.trim(), recovery: true),
-                                ),
+                            : () => _openCodeScreen(
+                                EmailCodeScreen(email: _email.text.trim(), recovery: true),
                               ),
                         child: const Text('Olvidé mi contraseña'),
                       ),
@@ -295,7 +301,7 @@ class _Welcome extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Tu compañía para conversar, cuando quieras.',
+          'Tu compañía para conversar, cuando querás.',
           textAlign: TextAlign.center,
           style: AppText.body.copyWith(color: AppColors.textSecondary),
         ),
@@ -324,8 +330,8 @@ class _ModeSwitch extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () => onChanged(value),
-              child: SizedBox(
-                height: 48,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Center(
                   child: Text(
                     label,

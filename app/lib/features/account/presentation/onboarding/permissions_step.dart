@@ -59,7 +59,7 @@ class PermissionsStep extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Lo que dices viaja a nuestro servidor para pasarlo a texto y no se guarda.',
+                'Lo que decís viaja a nuestro servidor para pasarlo a texto y no se guarda.',
                 style: AppText.caption.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
@@ -91,7 +91,7 @@ class PermissionsStep extends ConsumerWidget {
                 MicrophoneChoice.later => const _Answer(
                   icon: Icons.schedule_rounded,
                   color: AppColors.textSecondary,
-                  text: 'Sin problema: te lo pido cuando abras el modo voz.',
+                  text: 'Sin problema: te lo pido cuando abrás el modo voz.',
                 ),
               },
             ],
@@ -102,25 +102,29 @@ class PermissionsStep extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(child: Text('¿Te saludo todos los días?', style: AppText.heading)),
-                  Switch(
-                    value: remindersOn,
-                    activeThumbColor: AppColors.tan,
-                    onChanged: onToggleReminders,
-                  ),
-                ],
+              MergeSemantics(
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text('¿Te saludo todos los días?', style: AppText.heading),
+                    ),
+                    Switch(
+                      value: remindersOn,
+                      activeThumbColor: AppColors.tan,
+                      onChanged: onToggleReminders,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Te escribo una vez al día, a la hora que elijas, para charlar un ratito. '
+                'Te escribo una vez al día, a la hora que elegís, para charlar un ratito. '
                 'Sin culpas ni rachas.',
                 style: AppText.body,
               ),
               const SizedBox(height: 12),
               Text(
-                'Si dices que no, no pasa nada. Puedes cambiarlo en Ajustes.',
+                'Si decís que no, no pasa nada. Podés cambiarlo en Ajustes.',
                 style: AppText.caption.copyWith(color: AppColors.textSecondary),
               ),
               if (remindersDenied) ...[

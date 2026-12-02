@@ -47,7 +47,7 @@ class Composer extends StatelessWidget {
                 textCapitalization: TextCapitalization.sentences,
                 style: AppText.body,
                 decoration: InputDecoration(
-                  hintText: enabled ? 'Escribe un mensaje…' : 'Límite diario alcanzado',
+                  hintText: enabled ? 'Escribí un mensaje…' : 'Límite diario alcanzado',
                   hintStyle: AppText.body.copyWith(color: AppColors.textSecondary),
                   counterText: '',
                   filled: true,

@@ -11,7 +11,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   static const _channel = AndroidNotificationDetails(
     'reminders',
     'Recordatorios',
-    channelDescription: 'Un saludo diario de marlix, a la hora que elijas',
+    channelDescription: 'Un saludo diario de marlix, a la hora que elegís',
   );
 
   final _plugin = FlutterLocalNotificationsPlugin();

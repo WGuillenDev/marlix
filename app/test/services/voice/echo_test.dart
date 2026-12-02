@@ -25,6 +25,21 @@ void main() {
       expect(isEchoOf('cuéntame algo más', said), isFalse);
     });
 
+    test('is marlix garbled by the recognizer when most words match a long reply (F19)', () {
+      const reply =
+          'A veces la vida nos trae momentos tranquilos que nos permiten respirar y observar.';
+      expect(isEchoOf('Nuestra y momentos trae.', reply), isTrue);
+      expect(isEchoOf('pará', reply), isFalse);
+      expect(isEchoOf('pará un momento por favor', reply), isFalse);
+    });
+
+    test('a bare stop word is the person even when the reply contains it', () {
+      const reply = 'Podés hacer una pausa para respirar un momento y seguir.';
+      expect(isEchoOf('pará', reply), isFalse);
+      expect(isEchoOf('para', reply), isFalse);
+      expect(isEchoOf('respirar un momento', reply), isTrue);
+    });
+
     test('an empty hearing is nothing to act on', () {
       expect(isEchoOf('', said), isTrue);
     });

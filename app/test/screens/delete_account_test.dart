@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:marlix/features/account/presentation/auth_screen.dart';
+import 'package:marlix/features/account/presentation/credential_field.dart';
 
 import '../helpers/fake_backend.dart';
 
@@ -75,11 +76,11 @@ void main() {
     expect(find.text(_deletedNotice), findsOneWidget);
 
     final email = find.descendant(
-      of: find.ancestor(of: find.text('Correo'), matching: find.byType(MergeSemantics)),
+      of: find.ancestor(of: find.text('Correo'), matching: find.byType(CredentialField)),
       matching: find.byType(TextField),
     );
     final password = find.descendant(
-      of: find.ancestor(of: find.text('Contraseña'), matching: find.byType(MergeSemantics)),
+      of: find.ancestor(of: find.text('Contraseña'), matching: find.byType(CredentialField)),
       matching: find.byType(TextField),
     );
     await tester.enterText(email, 'beto@example.com');

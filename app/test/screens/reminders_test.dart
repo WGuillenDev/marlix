@@ -52,6 +52,41 @@ void main() {
     });
   });
 
+  testWidgets('a screen reader reads each settings switch with its title', (tester) async {
+    final handle = tester.ensureSemantics();
+    await openChat(tester);
+    await openSettings(tester);
+
+    expect(
+      tester.getSemantics(reminderSwitch),
+      matchesSemantics(
+        label: 'Recordatorios\nUn saludo de marlix todos los días',
+        hasToggledState: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isFocusable: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the keyboard stays closed after leaving settings (#188)', (tester) async {
+    await openChat(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isNotNull);
+
+    await openSettings(tester);
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus ?? false, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('they are off by default: nothing is scheduled', (tester) async {
     final reminders = FakeReminderScheduler();
     await openChat(tester, reminders: reminders);
@@ -95,7 +130,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.widget<Switch>(reminderSwitch).value, isFalse);
-      expect(find.textContaining('permite las notificaciones'), findsOneWidget);
+      expect(find.textContaining('permití las notificaciones'), findsOneWidget);
       expect(reminders.scheduled, isEmpty);
     });
 
