@@ -61,7 +61,6 @@ class SettingsScreen extends ConsumerWidget {
       hourLabelText: 'Hora',
       minuteLabelText: 'Minutos',
       errorInvalidText: 'Escribí una hora válida',
-      // Use 24-hour time because the picker has no Spanish localization.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
         child: child!,
