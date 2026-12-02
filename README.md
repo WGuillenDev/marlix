@@ -27,7 +27,7 @@ flutter run --dart-define-from-file=config/local.json
 
 ## Install on Android
 
-Download the APK from [GitHub Releases](https://github.com/WGuillenDev/marlix/releases/latest). Access requires permission to view the repository while it is private. Install updates over the existing app to keep local settings. Registration is for adults and requires email confirmation.
+Download the APK from [GitHub Releases](https://github.com/wirobi/marlix/releases/latest). Access requires permission to view the repository while it is private. Install updates over the existing app to keep local settings. Registration is for adults and requires email confirmation.
 
 Verify the APK signer with `apksigner verify --print-certs <file.apk>`. The release signing certificate's SHA-256 fingerprint is `3ee151e5216b23a73e8de40331d72d732710c42280fcde2b099435ebbae86226`.
 

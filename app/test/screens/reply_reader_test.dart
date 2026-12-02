@@ -272,7 +272,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(voices.supertonic.stops, greaterThan(stopsBefore));
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(find.byTooltip('Detener'), findsNothing);
   });
@@ -292,7 +293,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Detener'), findsNothing, reason: 'the reading ended');
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
 
     backend.reply = Completer();

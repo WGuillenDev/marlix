@@ -24,7 +24,7 @@ class SupertonicVoiceEngine implements MeasurableVoiceEngine, PrefetchingVoiceEn
   static const progressEvery = Duration(milliseconds: 50);
 
   static const benchmarkText =
-      'Hola, qué gusto verte por aquí. Cuéntame cómo ha estado tu día y qué te gustaría hacer hoy.';
+      'Hola, qué gusto verte por aquí. Contame cómo ha estado tu día y qué te gustaría hacer hoy.';
 
   final _prepared = <String, Future<TTSResult>>{};
   StreamController<VoiceEvent>? _active;

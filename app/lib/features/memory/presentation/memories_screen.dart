@@ -101,7 +101,7 @@ class _MemoryList extends ConsumerWidget {
                     ? 'Todavía no recuerdo nada de vos. Mientras conversemos, voy guardando lo '
                           'importante y lo vas a ver acá.'
                     : 'Esto es lo que recuerdo de nuestras conversaciones. Podés editarlo o '
-                          'borrarlo cuando quieras; lo borrado ya no lo uso.',
+                          'borrarlo cuando querás; lo borrado ya no lo uso.',
                 style: AppText.body.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),

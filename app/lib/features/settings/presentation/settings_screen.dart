@@ -60,8 +60,7 @@ class SettingsScreen extends ConsumerWidget {
       confirmText: 'Listo',
       hourLabelText: 'Hora',
       minuteLabelText: 'Minutos',
-      errorInvalidText: 'Escribe una hora válida',
-      // Use 24-hour time because the picker has no Spanish localization.
+      errorInvalidText: 'Escribí una hora válida',
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
         child: child!,
@@ -97,8 +96,8 @@ class SettingsScreen extends ConsumerWidget {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Tus mensajes se borran solos a los 90 días. Lo que marlix recuerda de ti '
-                'se queda mientras tengas cuenta, y puedes borrarlo cuando quieras.',
+                'Tus mensajes se borran solos a los 90 días. Lo que marlix recuerda de vos '
+                'se queda mientras tengás cuenta, y podés borrarlo cuando querás.',
                 style: AppText.caption,
               ),
             ),
@@ -187,50 +186,53 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.line, width: 1.5),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.heading.copyWith(
-                        fontSize: 19,
-                        color: destructive ? AppColors.crisis : null,
-                      ),
-                    ),
-                    if (subtitle case final subtitle?) ...[
-                      const SizedBox(height: 4),
+    // Merged so a switch is read with the title it controls.
+    return MergeSemantics(
+      child: Material(
+        color: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.line, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle,
-                        style: AppText.body.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                        title,
+                        style: AppText.heading.copyWith(
+                          fontSize: 19,
+                          color: destructive ? AppColors.crisis : null,
                         ),
                       ),
+                      if (subtitle case final subtitle?) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: AppText.body.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: destructive ? AppColors.crisis : AppColors.textSecondary,
-                    size: 28,
                   ),
-            ],
+                ),
+                trailing ??
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: destructive ? AppColors.crisis : AppColors.textSecondary,
+                      size: 28,
+                    ),
+              ],
+            ),
           ),
         ),
       ),

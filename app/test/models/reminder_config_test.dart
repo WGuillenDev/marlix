@@ -18,6 +18,16 @@ void main() {
     expect(shipped.messages.toSet().length, shipped.messages.length);
   });
 
+  test('the shipped texts use voseo, never tuteo', () {
+    final tuteo = RegExp(
+      r'\b(ti|contigo|quieres|tienes|tengas|necesites|puedes|cuéntame)\b',
+      caseSensitive: false,
+    );
+    for (final text in shipped.messages) {
+      expect(tuteo.hasMatch(text), isFalse, reason: text);
+    }
+  });
+
   // No guilt, no sad avatar, no streaks or day counters, and nothing that
   // depends on the user: the text shows on the lock screen (S5-3).
   test('no shipped text uses guilt, streaks, counters or user data', () {

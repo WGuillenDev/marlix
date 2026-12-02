@@ -148,7 +148,7 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
                       _EmailStep.request =>
                         'Escribí tu correo para pedir un código de recuperación.',
                       _EmailStep.code =>
-                        'Si el correo puede recibir un código, llegará a ${_email.text}. Revisá también la carpeta de spam. Si ya tenés cuenta, podés volver para entrar o recuperar tu contraseña.',
+                        'Si el correo puede recibir un código, llegará a ${_email.text}. Revisá también la carpeta de spam.${widget.recovery ? '' : ' Si ya tenés cuenta, podés volver para entrar o recuperar tu contraseña.'}',
                       _EmailStep.password => 'Elegí una nueva contraseña para tu cuenta.',
                       _EmailStep.done => 'Tu contraseña cambió. Volvé a entrar con la nueva.',
                     }, style: AppText.body),

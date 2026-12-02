@@ -1,7 +1,7 @@
 // Live list of releases from GitHub. Everything from the API is untrusted: it is only
 // ever written with textContent, and links are kept only if they point at this repository.
 (() => {
-  const REPO = 'WGuillenDev/marlix';
+  const REPO = 'wirobi/marlix';
   const API = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
   const PAGE_PREFIX = `https://github.com/${REPO}/releases/`;
   const DOWNLOAD_PREFIX = `https://github.com/${REPO}/releases/download/`;

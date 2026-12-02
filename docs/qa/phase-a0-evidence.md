@@ -54,7 +54,7 @@ Follow-ups it raised, none blocking:
 - The transcription check sent a synthetic tone. It shows the route and the provider answer, not recognition quality.
 - Voice mode, chat screens and signed-in screens were not driven by hand.
 - `app/pubspec.lock` is not part of the candidate. With Flutter 3.47.4, resolving packages rewrites `test_api` from 0.7.14 to 0.7.12. The change comes from the toolchain, not from the move, and stays uncommitted.
-- Seen on the two screens while checking, for Phase 1a to record: the copy mixes voseo with «quieras» and «necesitas» ([#187](https://github.com/WGuillenDev/marlix/issues/187)).
+- Seen on the two screens while checking, for Phase 1a to record: the copy mixes voseo with «quieras» and «necesitas» ([#187](https://github.com/wirobi/marlix/issues/187)).
 
 ## Main and production follow-up
 
@@ -63,7 +63,7 @@ Checked on 2026-11-26.
 | Check | Result |
 | --- | --- |
 | `git ls-remote --heads origin main release/next-release` | `main` points to `47aa03f` and the candidate branch points to `a379210`. |
-| GitHub Actions on `47aa03f` | [CI passed](https://github.com/WGuillenDev/marlix/actions/runs/45775781558). [CodeQL failed](https://github.com/WGuillenDev/marlix/actions/runs/45775781646) in the analysis step for JavaScript/TypeScript and Actions. |
+| GitHub Actions on `47aa03f` | [CI passed](https://github.com/wirobi/marlix/actions/runs/45775781558). [CodeQL failed](https://github.com/wirobi/marlix/actions/runs/45775781646) in the analysis step for JavaScript/TypeScript and Actions. |
 | GitHub production deployment records | No record for the A0 candidate or the current `main` was visible among the latest production entries. Confirm the live commit in Render and check `GET /health` before closing A0. |
 
 ## Staging verification
@@ -103,7 +103,7 @@ Dated 2026-11-28 UTC. The Render and health results come from an independent rea
 | Commit served by Render in production | `9ecf7d28b5871fcf560b209d922da77f9e53f47a` |
 | `GET /health` in production | HTTP 200, twice |
 | `git ls-remote --heads origin main` | `9ecf7d28b5871fcf560b209d922da77f9e53f47a` |
-| GitHub Actions for that commit | [CI passed](https://github.com/WGuillenDev/marlix/actions/runs/45893691482). [CodeQL passed](https://github.com/WGuillenDev/marlix/actions/runs/45893691464) |
+| GitHub Actions for that commit | [CI passed](https://github.com/wirobi/marlix/actions/runs/45893691482). [CodeQL passed](https://github.com/wirobi/marlix/actions/runs/45893691464) |
 
 ## Post-deployment staging verification of `9ecf7d2`
 
